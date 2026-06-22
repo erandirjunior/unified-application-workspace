@@ -275,6 +275,132 @@ function App() {
     setShowCurlModal(false);
   };
 
+<<<<<<< HEAD
+=======
+  const reorderCollection = (id, direction) => {
+    const index = collections.findIndex(c => c.id === id);
+    const newIndex = direction === 'up' ? index - 1 : index + 1;
+    if (index === -1 || newIndex < 0 || newIndex >= collections.length) return;
+
+    setCollections(prev => {
+      const result = [...prev];
+      const [removed] = result.splice(index, 1);
+      result.splice(newIndex, 0, removed);
+      return result;
+    });
+  };
+
+  const reorderItemInCollection = (colId, itemId, direction, section) => {
+    const col = collections.find(c => c.id === colId);
+    if (!col) return;
+
+    // Determina o array alvo baseado na seção
+    if (section === 'mocks') {
+      const items = col.mockFolders || [];
+      const idx = items.findIndex(i => i.id === itemId);
+      if (idx === -1) return;
+      const newIdx = direction === 'up' ? idx - 1 : idx + 1;
+      if (newIdx < 0 || newIdx >= items.length) return;
+      setCollections(prev => prev.map(c => {
+        if (c.id !== colId) return c;
+        const result = [...(c.mockFolders || [])];
+        const [removed] = result.splice(idx, 1);
+        result.splice(newIdx, 0, removed);
+        return { ...c, mockFolders: result };
+      }));
+      return;
+    }
+
+    let canMove = false;
+    // Verifica em Workflows
+    const wfIndex = (col.workflows || []).findIndex(w => w.id === itemId);
+    if (wfIndex !== -1) {
+      const nextIdx = direction === 'up' ? wfIndex - 1 : wfIndex + 1;
+      if (nextIdx >= 0 && nextIdx < col.workflows.length) canMove = true;
+    }
+
+    const findAndCheck = (items) => {
+      const idx = items.findIndex(i => i.id === itemId);
+      if (idx !== -1) {
+        const nextIdx = direction === 'up' ? idx - 1 : idx + 1;
+        if (nextIdx >= 0 && nextIdx < items.length) canMove = true;
+        return true;
+      }
+      return items.some(i => i.type === 'folder' && findAndCheck(i.requests || []));
+    };
+
+    findAndCheck(col.requests || []);
+    if (!canMove) return;
+
+    setCollections(prev => prev.map(col => {
+      if (col.id !== colId) return col;
+
+      // Tenta reordenar nos Workflows
+      const wIdx = (col.workflows || []).findIndex(w => w.id === itemId);
+      if (wIdx !== -1) {
+        const nIdx = direction === 'up' ? wIdx - 1 : wIdx + 1;
+        const result = [...col.workflows];
+        const [removed] = result.splice(wIdx, 1);
+        result.splice(nIdx, 0, removed);
+        return { ...col, workflows: result };
+      }
+
+      const recursiveReorder = (items) => {
+        const index = items.findIndex(i => i.id === itemId);
+        if (index !== -1) {
+          const newIndex = direction === 'up' ? index - 1 : index + 1;
+          const result = [...items];
+          const [removed] = result.splice(index, 1);
+          result.splice(newIndex, 0, removed);
+          return result;
+        }
+        return items.map(i => i.type === 'folder' ? { ...i, requests: recursiveReorder(i.requests || []) } : i);
+      };
+      return { ...col, requests: recursiveReorder(col.requests) };
+    }));
+  };
+
+  const updateCollectionEnvironments = (colId, environments) => {
+    setCollections(prev => prev.map(col => 
+      col.id === colId ? { ...col, environments } : col
+    ));
+  };
+
+  const setActiveEnvironment = (colId, envId) => {
+    setCollections(prev => prev.map(col =>
+      col.id === colId ? { ...col, activeEnvironmentId: envId } : col
+    ));
+  };
+
+  const updateFolderName = (colId, newName, folderId, section = 'requests') => {
+    setCollections(prev => prev.map(collection => {
+      if (collection.id !== colId) return collection;
+      const recursiveUpdate = (items) => {
+        return items.map(item => {
+          if (item.id === folderId) {
+            return { ...item, name: newName };
+          }
+          if (item.type === 'folder') {
+            return { ...item, requests: recursiveUpdate(item.requests || []) };
+          }
+          return item;
+        });
+      };
+      if (section === 'workflows') {
+        return { ...collection, workflows: recursiveUpdate(collection.workflows || []) };
+      }
+      if (section === 'mocks') {
+        return { ...collection, mockFolders: recursiveUpdate(collection.mockFolders || []) };
+      }
+      if (section === 'aws') {
+        return { ...collection, awsRequests: recursiveUpdate(collection.awsRequests || []) };
+      }
+      return { ...collection, requests: recursiveUpdate(collection.requests) };
+    }));
+    showCustomToast(t.toasts.folderUpdated, 'success');
+  };
+
+>>>>>>> ed88ea3 (feat: added aws menu)
   const saveResponseToDoc = (colId, reqId, log) => {
     if (!colId || !reqId) return;
 
@@ -415,6 +541,84 @@ function App() {
   showCustomToast(t.toasts.responseSaved.replace('{status}', log.statusCode), 'success');
 };
 
+<<<<<<< HEAD
+=======
+  const deleteCollection = (id) => {
+    showCustomConfirm(t.toasts.confirmDeleteCollection, () => {
+      setCollections(prev => prev.filter(c => c.id !== id));
+      showCustomToast(t.toasts.collectionDeleted, 'success');
+    });
+  };
+
+  const createCollection = (name, importedData = null) => {
+    if (importedData) {
+      setCollections([...collections, importedData]);
+    } else {
+      setCollections([...collections, { 
+        id: Date.now().toString(), 
+        name,
+        requests: [], 
+        environments: [{ id: 'default', name: 'Global', variables: [] }],
+        activeEnvironmentId: 'default',
+        workflows: []
+      }]);
+    }
+  }; // Não mostra toast aqui, pois é uma ação de criação visível
+  const deleteRequest = (colId, reqId) => {
+    showCustomConfirm(t.toasts.confirmDeleteRequest, () => {
+      setCollections(prev => prev.map(collection => {
+        if (collection.id !== colId) return collection;
+        const recursiveFilter = (items) => {
+          return items.filter(item => item.id !== reqId).map(item => item.type === 'folder' 
+              ? { ...item, requests: recursiveFilter(item.requests || []) } : item);
+        };
+        return { ...collection, requests: recursiveFilter(collection.requests) };
+      }));
+      showCustomToast(t.toasts.requestDeleted, 'success');
+    });
+  };
+
+  const deleteFolder = (colId, folderId, section = 'requests') => {
+    showCustomConfirm(t.toasts.confirmDeleteFolder, () => {
+      setCollections(prev => prev.map(collection => {
+        if (collection.id !== colId) return collection;
+        const recursiveFilter = (items) => {
+          return items.filter(item => item.id !== folderId).map(item => 
+            item.type === 'folder' 
+              ? { ...item, requests: recursiveFilter(item.requests || []) } 
+              : item
+          );
+        };
+        if (section === 'workflows') {
+          return { ...collection, workflows: recursiveFilter(collection.workflows || []) };
+        }
+        if (section === 'mocks') {
+          return { ...collection, mockFolders: recursiveFilter(collection.mockFolders || []) };
+        }
+        if (section === 'aws') {
+          return { ...collection, awsRequests: recursiveFilter(collection.awsRequests || []) };
+        }
+        return { ...collection, requests: recursiveFilter(collection.requests) };
+      }));
+      showCustomToast(t.toasts.folderDeleted, 'success');
+    });
+  };
+
+  const deleteWorkflow = (colId, workflowId) => {
+    showCustomConfirm(t.toasts.confirmDeleteWorkflow, () => {
+      setCollections(prev => prev.map(collection => {
+        if (collection.id !== colId) return collection;
+        return { ...collection, workflows: (collection.workflows || []).filter(w => w.id !== workflowId) };
+      }));
+      showCustomToast(t.toasts.workflowDeleted, 'success');
+    });
+  };
+
+  const toggleTheme = () => {
+    setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
+  };
+
+>>>>>>> ed88ea3 (feat: added aws menu)
   // Removidas as funções addHeader, removeHeader, etc. que chamavam setters inexistentes.
   // Agora o App.jsx passa diretamente as funções do useRequestForm (addListItem, removeListItem, updateIndexedField)
   // para os subcomponentes nas linhas 495-535.
@@ -648,7 +852,7 @@ function App() {
                     updateField('activeSubIndex', null);
                   }}
                   className={`text-xs font-black uppercase tracking-widest transition-all border-b-1 flex items-center gap-1 ${
-                    activeTab === 'requests'
+                    activeTab === 'requests' || activeTab === 'aws'
                       ? 'text-blue-600 border-blue-600' 
                       : 'text-slate-400 border-transparent hover:text-slate-600 dark:hover:text-slate-200'
                   }`}
@@ -670,6 +874,18 @@ function App() {
                     >
                       <span className="w-5 h-5 flex items-center justify-center rounded bg-blue-500/10 text-blue-500 text-[9px] font-black">H</span>
                       HTTP Request
+                    </button>
+                    <button 
+                      onClick={() => {
+                        setActiveTab('aws');
+                        updateField('activeWorkflowId', null);
+                        updateField('activeStepIndex', null);
+                        updateField('activeSubIndex', null);
+                      }}
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-bold theme-text hover:bg-amber-500/10 hover:text-amber-500 transition-all text-left"
+                    >
+                      <span className="w-5 h-5 flex items-center justify-center rounded bg-amber-500/10 text-amber-500 text-[9px] font-black">A</span>
+                      AWS
                     </button>
                   </div>
                 </div>
@@ -894,10 +1110,18 @@ function App() {
               onUpdateEnvironments={updateCollectionEnvironments}
               onSetActiveEnvironment={setActiveEnvironment}
               onUpdateName={updateCollectionName}
+<<<<<<< HEAD
               onUpdateWorkflows={updateCollectionWorkflows}
               onUpdateMockFolders={updateCollectionMockFolders}
               onAddRequest={addRequestToCollection}
               onAddFolder={addFolderToCollection}
+=======
+              onUpdateWorkflows={colMethods.updateCollectionWorkflows}
+              onUpdateMockFolders={colMethods.updateCollectionMockFolders}
+              onUpdateAwsRequests={colMethods.updateCollectionAwsRequests}
+              onAddRequest={colMethods.addRequestToCollection}
+              onAddFolder={colMethods.addFolderToCollection}
+>>>>>>> ed88ea3 (feat: added aws menu)
               onImportCurl={(colId, folderId = null) => {
                 setImportTarget({ colId, folderId });
                 setShowCurlModal(true);
