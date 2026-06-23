@@ -6,6 +6,10 @@ export default function WorkflowEditorView({ workflow, onUpdateWorkflow, onBack,
   const [description, setDescription] = useState(workflow?.description || '');
   const [steps, setSteps] = useState(workflow?.steps || []);
   const [isCopyModalOpen, setIsCopyModalOpen] = useState(false);
+  const [isAwsCopyModalOpen, setIsAwsCopyModalOpen] = useState(false);
+  const [editingAwsStep, setEditingAwsStep] = useState(null);
+  const [editingHttpStep, setEditingHttpStep] = useState(null);
+  const [httpVarsModalOpen, setHttpVarsModalOpen] = useState(false);
   const [copySearch, setCopySearch] = useState('');
   const [targetGroupId, setTargetGroupId] = useState(null);
   // Navegação drill-down: path é um array de {id, label, branch}
@@ -140,6 +144,13 @@ export default function WorkflowEditorView({ workflow, onUpdateWorkflow, onBack,
     setCopySearch('');
   };
 
+  const copyAwsActionToWorkflow = (originalAction) => {
+    const newStep = { ...originalAction, id: Date.now().toString() + Math.random().toString(36).substr(2, 9), type: 'aws', totalRequests: 1, duration: 0 };
+    addStep(newStep);
+    setIsAwsCopyModalOpen(false);
+    setCopySearch('');
+  };
+
   // Helpers de renderização
   const getStepIcon = (type) => {
     switch (type) {
@@ -147,6 +158,7 @@ export default function WorkflowEditorView({ workflow, onUpdateWorkflow, onBack,
       case 'loop': return { icon: '🔁', color: 'rose', label: 'Loop' };
       case 'condition': return { icon: '🔀', color: 'cyan', label: 'If/Else' };
       case 'wait': return { icon: '⏳', color: 'amber', label: 'Wait' };
+      case 'aws': return { icon: '☁️', color: 'amber', label: 'AWS' };
       default: return { icon: '→', color: 'blue', label: 'Request' };
     }
   };
@@ -349,7 +361,11 @@ export default function WorkflowEditorView({ workflow, onUpdateWorkflow, onBack,
                           </div>
                         ) : (
                           <div className="flex items-center gap-2 overflow-hidden">
-                            <span className="text-[9px] font-black px-1.5 py-0.5 rounded border border-blue-500/20 text-blue-400 uppercase shrink-0">{step.method}</span>
+                            {step.type === 'aws' ? (
+                              <span className="text-[9px] font-black px-1.5 py-0.5 rounded border border-amber-500/20 text-amber-400 bg-amber-900/20 uppercase shrink-0">AWS</span>
+                            ) : (
+                              <span className="text-[9px] font-black px-1.5 py-0.5 rounded border border-blue-500/20 text-blue-400 uppercase shrink-0">{step.method}</span>
+                            )}
                             <span className="text-xs font-bold theme-text truncate">{step.name}</span>
                           </div>
                         )}
@@ -362,7 +378,12 @@ export default function WorkflowEditorView({ workflow, onUpdateWorkflow, onBack,
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" strokeWidth="2.5"/></svg>
                         </button>
                         {step.type === 'request' && (
-                          <button onClick={() => { onUpdateWorkflow({ ...workflow, name, description, steps }); onEditStep(step, navPath.length > 0 ? null : index, navPath.length > 0 ? index : null); }} className="p-1 text-blue-400 hover:text-blue-300">
+                          <button onClick={() => setEditingHttpStep(step)} className="p-1 text-blue-400 hover:text-blue-300">
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                          </button>
+                        )}
+                        {step.type === 'aws' && (
+                          <button onClick={() => setEditingAwsStep(step)} className="p-1 text-amber-400 hover:text-amber-300">
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                           </button>
                         )}
@@ -388,30 +409,199 @@ export default function WorkflowEditorView({ workflow, onUpdateWorkflow, onBack,
         </div>
       </div>
 
-      {/* Modal de Cópia */}
+      {/* Modal HTTP */}
       {isCopyModalOpen && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-[80] animate-in fade-in duration-300">
           <div className="theme-surface rounded-3xl w-full max-w-2xl shadow-2xl border theme-border flex flex-col max-h-[80vh] overflow-hidden animate-in zoom-in-95 duration-300">
             <div className="p-6 border-b theme-border flex justify-between items-center theme-elevated">
               <div>
-                <h3 className="text-lg font-bold text-white">{t.scenarios?.editor?.copyModal?.title || 'Copiar da Coleção'}</h3>
-                <p className="text-xs text-slate-500 mt-1">{t.scenarios?.editor?.copyModal?.subtitle || 'Selecione uma action para adicionar'}</p>
+                <h3 className="text-lg font-bold text-white">HTTP Request</h3>
+                <p className="text-xs text-slate-500 mt-1">Crie um novo ou copie da coleção</p>
               </div>
               <button onClick={() => setIsCopyModalOpen(false)} className="text-slate-400 hover:text-rose-500 text-2xl">&times;</button>
             </div>
-            <div className="p-4 border-b theme-border">
-              <input autoFocus type="text" placeholder={t.scenarios?.editor?.copyModal?.search || 'Pesquisar...'} className="w-full theme-elevated border theme-border theme-text rounded-xl px-4 py-2.5 text-xs placeholder:text-slate-600 outline-none" value={copySearch} onChange={(e) => setCopySearch(e.target.value)} />
+            <div className="p-4 border-b theme-border space-y-3">
+              <button onClick={() => { addStep(makeRequest()); setIsCopyModalOpen(false); }} className="w-full flex items-center justify-between p-3 bg-blue-600/10 border border-blue-500/30 rounded-xl hover:bg-blue-600/20 transition-all cursor-pointer group">
+                <div className="flex items-center gap-3">
+                  <span className="text-sm">⚡</span>
+                  <span className="text-xs font-bold text-blue-400">Criar novo HTTP Request</span>
+                </div>
+                <span className="text-blue-400 font-bold text-[10px]">+ Criar</span>
+              </button>
+              <input type="text" placeholder={t.scenarios?.editor?.copyModal?.search || 'Pesquisar na coleção...'} className="w-full theme-elevated border theme-border theme-text rounded-xl px-4 py-2.5 text-xs placeholder:text-slate-600 outline-none" value={copySearch} onChange={(e) => setCopySearch(e.target.value)} />
             </div>
             <div className="flex-1 overflow-y-auto p-4 space-y-2">
               {getAllRequests(collection?.requests).filter(r => r.name?.toLowerCase().includes(copySearch.toLowerCase()) || r.url?.toLowerCase().includes(copySearch.toLowerCase())).map(req => (
-                <div key={req.id} onClick={() => copyRequestToWorkflow(req)} className="flex items-center justify-between p-3 theme-elevated border theme-border rounded-xl hover:border-[#7C5CFF]/30 transition-all cursor-pointer group">
+                <div key={req.id} onClick={() => copyRequestToWorkflow(req)} className="flex items-center justify-between p-3 theme-elevated border theme-border rounded-xl hover:border-blue-500/30 transition-all cursor-pointer group">
                   <div className="flex items-center gap-3 overflow-hidden">
                     <span className="text-[9px] font-black px-1.5 py-0.5 rounded border border-blue-500/20 text-blue-400">{req.method}</span>
                     <span className="text-xs font-bold theme-text truncate">{req.name}</span>
                   </div>
-                  <span className="text-blue-400 opacity-0 group-hover:opacity-100 font-bold text-[10px]">Adicionar →</span>
+                  <span className="text-blue-400 opacity-0 group-hover:opacity-100 font-bold text-[10px]">Copiar →</span>
                 </div>
               ))}
+              {getAllRequests(collection?.requests).filter(r => r.name?.toLowerCase().includes(copySearch.toLowerCase()) || r.url?.toLowerCase().includes(copySearch.toLowerCase())).length === 0 && (
+                <div className="py-8 text-center text-slate-500 text-xs italic">{t.common?.empty || 'Nenhum request encontrado'}</div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal AWS */}
+      {isAwsCopyModalOpen && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-[80] animate-in fade-in duration-300">
+          <div className="theme-surface rounded-3xl w-full max-w-2xl shadow-2xl border theme-border flex flex-col max-h-[80vh] overflow-hidden animate-in zoom-in-95 duration-300">
+            <div className="p-6 border-b theme-border flex justify-between items-center theme-elevated">
+              <div>
+                <h3 className="text-lg font-bold text-white">AWS Action</h3>
+                <p className="text-xs text-slate-500 mt-1">Crie uma nova ou copie da coleção</p>
+              </div>
+              <button onClick={() => setIsAwsCopyModalOpen(false)} className="text-slate-400 hover:text-rose-500 text-2xl">&times;</button>
+            </div>
+            <div className="p-4 border-b theme-border space-y-3">
+              <button onClick={() => { addStep(makeAwsStep()); setIsAwsCopyModalOpen(false); }} className="w-full flex items-center justify-between p-3 bg-amber-600/10 border border-amber-500/30 rounded-xl hover:bg-amber-600/20 transition-all cursor-pointer group">
+                <div className="flex items-center gap-3">
+                  <span className="text-sm">☁️</span>
+                  <span className="text-xs font-bold text-amber-400">Criar nova AWS Action</span>
+                </div>
+                <span className="text-amber-400 font-bold text-[10px]">+ Criar</span>
+              </button>
+              <input type="text" placeholder={t.scenarios?.editor?.copyModal?.search || 'Pesquisar na coleção...'} className="w-full theme-elevated border theme-border theme-text rounded-xl px-4 py-2.5 text-xs placeholder:text-slate-600 outline-none" value={copySearch} onChange={(e) => setCopySearch(e.target.value)} />
+            </div>
+            <div className="flex-1 overflow-y-auto p-4 space-y-2">
+              {(collection?.awsRequests || []).filter(a => a.type !== 'folder').filter(a => a.name?.toLowerCase().includes(copySearch.toLowerCase())).map(action => (
+                <div key={action.id} onClick={() => copyAwsActionToWorkflow(action)} className="flex items-center justify-between p-3 theme-elevated border theme-border rounded-xl hover:border-amber-500/30 transition-all cursor-pointer group">
+                  <div className="flex items-center gap-3 overflow-hidden">
+                    <span className="text-[9px] font-black px-1.5 py-0.5 rounded border border-amber-500/20 text-amber-400 bg-amber-900/20">AWS</span>
+                    <span className="text-xs font-bold theme-text truncate">{action.name}</span>
+                    {action.awsAction && <span className="text-[9px] text-slate-500">{action.awsAction}</span>}
+                  </div>
+                  <span className="text-amber-400 opacity-0 group-hover:opacity-100 font-bold text-[10px]">Copiar →</span>
+                </div>
+              ))}
+              {(collection?.awsRequests || []).filter(a => a.type !== 'folder').filter(a => a.name?.toLowerCase().includes(copySearch.toLowerCase())).length === 0 && (
+                <div className="py-8 text-center text-slate-500 text-xs italic">{t.common?.empty || 'Nenhuma action AWS na coleção'}</div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de Edição HTTP Step */}
+      {editingHttpStep && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-[80] animate-in fade-in duration-300">
+          <div className="theme-surface rounded-3xl w-full max-w-3xl shadow-2xl border theme-border flex flex-col max-h-[85vh] overflow-hidden animate-in zoom-in-95 duration-300">
+            <div className="p-6 border-b theme-border flex justify-between items-center theme-elevated">
+              <div className="flex items-center gap-3">
+                <span className="text-[9px] font-black px-2 py-1 rounded border border-blue-500/20 text-blue-400">{editingHttpStep.method || 'GET'}</span>
+                <input 
+                  className="text-lg font-bold theme-text bg-transparent border-none outline-none focus:ring-2 focus:ring-blue-500/30 rounded px-2"
+                  value={editingHttpStep.name || ''}
+                  onChange={(e) => setEditingHttpStep(prev => ({ ...prev, name: e.target.value }))}
+                  placeholder="Nome da Action..."
+                />
+              </div>
+              <button onClick={() => setEditingHttpStep(null)} className="text-slate-400 hover:text-rose-500 text-2xl">&times;</button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-6">
+              <ConfigView
+                t={t}
+                url={editingHttpStep.url || ''} setUrl={(v) => setEditingHttpStep(prev => ({ ...prev, url: v }))}
+                method={editingHttpStep.method || 'GET'} setMethod={(v) => setEditingHttpStep(prev => ({ ...prev, method: v }))}
+                totalRequests={editingHttpStep.totalRequests || 1} setTotalRequests={(v) => setEditingHttpStep(prev => ({ ...prev, totalRequests: v }))}
+                duration={editingHttpStep.duration || 0} setDuration={(v) => setEditingHttpStep(prev => ({ ...prev, duration: v }))}
+                rampUp={editingHttpStep.rampUp || 0} setRampUp={(v) => setEditingHttpStep(prev => ({ ...prev, rampUp: v }))}
+                methodStyles={{ GET: 'text-emerald-400', POST: 'text-amber-400', PUT: 'text-blue-400', DELETE: 'text-rose-400', PATCH: 'text-purple-400' }}
+                headers={editingHttpStep.headers || []}
+                addHeader={() => setEditingHttpStep(prev => ({ ...prev, headers: [...(prev.headers || []), { key: '', value: '' }] }))}
+                removeHeader={(i) => setEditingHttpStep(prev => ({ ...prev, headers: (prev.headers || []).filter((_, idx) => idx !== i) }))}
+                updateHeader={(i, field, val) => setEditingHttpStep(prev => { const hs = [...(prev.headers || [])]; hs[i] = { ...hs[i], [field]: val }; return { ...prev, headers: hs }; })}
+                bodyType={editingHttpStep.bodyType || 'none'} setBodyType={(v) => setEditingHttpStep(prev => ({ ...prev, bodyType: v }))}
+                bodyRaw={editingHttpStep.bodyRaw || ''} setBodyRaw={(v) => setEditingHttpStep(prev => ({ ...prev, bodyRaw: v }))}
+                bodyParams={editingHttpStep.bodyParams || []}
+                addBodyParam={() => setEditingHttpStep(prev => ({ ...prev, bodyParams: [...(prev.bodyParams || []), { key: '', value: '', type: 'text' }] }))}
+                removeBodyParam={(i) => setEditingHttpStep(prev => ({ ...prev, bodyParams: (prev.bodyParams || []).filter((_, idx) => idx !== i) }))}
+                updateBodyParam={(i, field, val) => setEditingHttpStep(prev => { const ps = [...(prev.bodyParams || [])]; ps[i] = { ...ps[i], [field]: val }; return { ...prev, bodyParams: ps }; })}
+                authType={editingHttpStep.authType || 'none'} setAuthType={(v) => setEditingHttpStep(prev => ({ ...prev, authType: v }))}
+                authToken={editingHttpStep.authToken || ''} setAuthToken={(v) => setEditingHttpStep(prev => ({ ...prev, authToken: v }))}
+                authUsername={editingHttpStep.authUsername || ''} setAuthUsername={(v) => setEditingHttpStep(prev => ({ ...prev, authUsername: v }))}
+                authPassword={editingHttpStep.authPassword || ''} setAuthPassword={(v) => setEditingHttpStep(prev => ({ ...prev, authPassword: v }))}
+                apiKeyName={editingHttpStep.apiKeyName || ''} setApiKeyName={(v) => setEditingHttpStep(prev => ({ ...prev, apiKeyName: v }))}
+                apiKeyValue={editingHttpStep.apiKeyValue || ''} setApiKeyValue={(v) => setEditingHttpStep(prev => ({ ...prev, apiKeyValue: v }))}
+                assertions={editingHttpStep.assertions || []} setAssertions={(v) => setEditingHttpStep(prev => ({ ...prev, assertions: v }))}
+                extractions={editingHttpStep.extractions || []} setExtractions={(v) => setEditingHttpStep(prev => ({ ...prev, extractions: v }))}
+                bodyRawDoc={editingHttpStep.bodyRawDoc || ''} setBodyRawDoc={(v) => setEditingHttpStep(prev => ({ ...prev, bodyRawDoc: v }))}
+                authDoc={editingHttpStep.authDoc || ''} setAuthDoc={(v) => setEditingHttpStep(prev => ({ ...prev, authDoc: v }))}
+                description={editingHttpStep.documentation || ''} setDescription={(v) => setEditingHttpStep(prev => ({ ...prev, documentation: v }))}
+                activeWorkflowId="modal"
+                activeRequestId={editingHttpStep.id}
+                sendRequests={() => {}}
+                isVarsModalOpen={httpVarsModalOpen} setIsVarsModalOpen={setHttpVarsModalOpen}
+              />
+            </div>
+            <div className="p-4 theme-elevated border-t theme-border flex justify-between">
+              <button onClick={() => setEditingHttpStep(null)} className="px-6 py-2.5 theme-base text-slate-400 rounded-xl font-bold border theme-border hover:text-white transition-all">
+                {t.common?.cancel || 'Cancelar'}
+              </button>
+              <button onClick={() => {
+                setCurrentSteps(getCurrentSteps().map(s => s.id === editingHttpStep.id ? editingHttpStep : s));
+                setEditingHttpStep(null);
+              }} className="px-8 py-2.5 bg-[#7C5CFF] text-white rounded-xl font-bold hover:brightness-110 shadow-lg shadow-[#7C5CFF]/20 transition-all">
+                {t.common?.save || 'Salvar'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de Edição AWS Step */}
+      {editingAwsStep && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-[80] animate-in fade-in duration-300">
+          <div className="theme-surface rounded-3xl w-full max-w-3xl shadow-2xl border theme-border flex flex-col max-h-[85vh] overflow-hidden animate-in zoom-in-95 duration-300">
+            <div className="p-6 border-b theme-border flex justify-between items-center theme-elevated">
+              <div className="flex items-center gap-3">
+                <span className="text-[9px] font-black px-2 py-1 rounded border border-amber-500/20 text-amber-400 bg-amber-900/20">AWS</span>
+                <input 
+                  className="text-lg font-bold theme-text bg-transparent border-none outline-none focus:ring-2 focus:ring-amber-500/30 rounded px-2"
+                  value={editingAwsStep.name || ''}
+                  onChange={(e) => setEditingAwsStep(prev => ({ ...prev, name: e.target.value }))}
+                  placeholder="Nome da Action..."
+                />
+              </div>
+              <button onClick={() => setEditingAwsStep(null)} className="text-slate-400 hover:text-rose-500 text-2xl">&times;</button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-6">
+              <AwsConfigView
+                t={t}
+                awsAccessKey={editingAwsStep.awsAccessKey} setAwsAccessKey={(v) => setEditingAwsStep(prev => ({ ...prev, awsAccessKey: v }))}
+                awsSecretKey={editingAwsStep.awsSecretKey} setAwsSecretKey={(v) => setEditingAwsStep(prev => ({ ...prev, awsSecretKey: v }))}
+                awsSessionToken={editingAwsStep.awsSessionToken} setAwsSessionToken={(v) => setEditingAwsStep(prev => ({ ...prev, awsSessionToken: v }))}
+                awsRegion={editingAwsStep.awsRegion} setAwsRegion={(v) => setEditingAwsStep(prev => ({ ...prev, awsRegion: v }))}
+                awsService={editingAwsStep.awsService} setAwsService={(v) => setEditingAwsStep(prev => ({ ...prev, awsService: v }))}
+                awsAction={editingAwsStep.awsAction} setAwsAction={(v) => setEditingAwsStep(prev => ({ ...prev, awsAction: v }))}
+                sqsQueueUrl={editingAwsStep.sqsQueueUrl} setSqsQueueUrl={(v) => setEditingAwsStep(prev => ({ ...prev, sqsQueueUrl: v }))}
+                sqsMessageBody={editingAwsStep.sqsMessageBody} setSqsMessageBody={(v) => setEditingAwsStep(prev => ({ ...prev, sqsMessageBody: v }))}
+                sqsMessageGroupId={editingAwsStep.sqsMessageGroupId} setSqsMessageGroupId={(v) => setEditingAwsStep(prev => ({ ...prev, sqsMessageGroupId: v }))}
+                sqsDeduplicationId={editingAwsStep.sqsDeduplicationId} setSqsDeduplicationId={(v) => setEditingAwsStep(prev => ({ ...prev, sqsDeduplicationId: v }))}
+                sqsMaxMessages={editingAwsStep.sqsMaxMessages} setSqsMaxMessages={(v) => setEditingAwsStep(prev => ({ ...prev, sqsMaxMessages: v }))}
+                sqsWaitTime={editingAwsStep.sqsWaitTime} setSqsWaitTime={(v) => setEditingAwsStep(prev => ({ ...prev, sqsWaitTime: v }))}
+                totalRequests={editingAwsStep.totalRequests} setTotalRequests={(v) => setEditingAwsStep(prev => ({ ...prev, totalRequests: v }))}
+                duration={editingAwsStep.duration} setDuration={(v) => setEditingAwsStep(prev => ({ ...prev, duration: v }))}
+                deleteAfterReceive={editingAwsStep.deleteAfterReceive} setDeleteAfterReceive={(v) => setEditingAwsStep(prev => ({ ...prev, deleteAfterReceive: v }))}
+                extractions={editingAwsStep.extractions || []} setExtractions={(v) => setEditingAwsStep(prev => ({ ...prev, extractions: v }))}
+              />
+            </div>
+            <div className="p-4 theme-elevated border-t theme-border flex justify-between">
+              <button onClick={() => setEditingAwsStep(null)} className="px-6 py-2 theme-base text-slate-400 rounded-xl font-bold border theme-border hover:text-white transition-all">
+                {t.common?.cancel || 'Cancelar'}
+              </button>
+              <button onClick={() => {
+                setCurrentSteps(getCurrentSteps().map(s => s.id === editingAwsStep.id ? editingAwsStep : s));
+                setEditingAwsStep(null);
+              }} className="px-8 py-2 bg-amber-600 text-white rounded-xl font-bold hover:bg-amber-700 transition-all">
+                {t.common?.save || 'Salvar'}
+              </button>
             </div>
           </div>
         </div>
