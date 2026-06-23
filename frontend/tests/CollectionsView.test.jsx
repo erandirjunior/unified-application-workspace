@@ -24,7 +24,7 @@ describe('CollectionsView', () => {
     render(<CollectionsView {...defaultProps} />);
     expect(screen.getByText('API Produção')).toBeInTheDocument();
     expect(screen.getByText('Microserviço Auth')).toBeInTheDocument();
-    expect(screen.getByText(/2 Actions/)).toBeInTheDocument();
+    expect(screen.getByText(/2 HTTP/)).toBeInTheDocument();
   });
 
   it('should filter collections through the search bar', () => {

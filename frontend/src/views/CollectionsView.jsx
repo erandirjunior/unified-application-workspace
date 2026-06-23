@@ -16,6 +16,7 @@ export default function CollectionsView({ collections, t, onSelectRequest, onCre
     requests: {}, // { id: boolean }
     workflows: {},
     mocks: {},
+    aws: {},
   });
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [importFile, setImportFile] = useState(null);
@@ -54,6 +55,8 @@ export default function CollectionsView({ collections, t, onSelectRequest, onCre
               <svg className="w-4 h-4 text-amber-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
             ) : type === 'workflows' ? (
               <svg className="w-4 h-4 text-emerald-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            ) : type === 'aws' ? (
+              <span className="text-[8px] font-black px-1 rounded border flex-shrink-0 text-amber-400 border-amber-500/20 bg-amber-900/20">AWS</span>
             ) : (
               <span className={`text-[8px] font-black px-1 rounded border flex-shrink-0 ${item.method === 'GET' ? 'text-emerald-400 border-emerald-500/20' : 'text-blue-400 border-blue-500/20'}`}>{item.method}</span>
             )}
@@ -98,7 +101,14 @@ export default function CollectionsView({ collections, t, onSelectRequest, onCre
     });
     fillMocks(col.mockFolders || []);
 
-    setSelectedExportOptions({ requests, workflows, mocks });
+    const awsOpts = {};
+    const fillAws = (items) => items.forEach(i => {
+      awsOpts[i.id] = true;
+      if (i.type === 'folder') fillAws(i.requests || []);
+    });
+    fillAws(col.awsRequests || []);
+
+    setSelectedExportOptions({ requests, workflows, mocks, aws: awsOpts });
     setExportOptionsModalOpen(true);
   };
 
@@ -191,6 +201,23 @@ export default function CollectionsView({ collections, t, onSelectRequest, onCre
         .filter(Boolean);
     };
     exportData.mockFolders = filterMocks(col.mockFolders || []);
+
+    // Filtra awsRequests baseados nas opções de item
+    const filterAws = (items) => {
+      return items
+        .map(item => {
+          if (item.type === 'folder') {
+            const filteredChildren = filterAws(item.requests || []);
+            if (itemOptions.aws[item.id] || filteredChildren.length > 0) {
+              return { ...item, requests: filteredChildren };
+            }
+            return null;
+          }
+          return itemOptions.aws[item.id] ? item : null;
+        })
+        .filter(Boolean);
+    };
+    exportData.awsRequests = filterAws(col.awsRequests || []);
 
     // Metadados adicionais de exportação
     const finalPayload = {
@@ -321,9 +348,16 @@ export default function CollectionsView({ collections, t, onSelectRequest, onCre
             <div key={col.id} onClick={() => onSelectRequest(col)} className="theme-surface border theme-border rounded-2xl p-5 hover:border-[#7C5CFF]/30 transition-all group relative flex flex-col cursor-pointer hover:shadow-lg hover:shadow-[#7C5CFF]/5">
               <div className="flex justify-between items-start mb-3">
                 <div className="flex-1 min-w-0">
-                  <span className="text-[9px] font-black text-[#7C5CFF] uppercase tracking-widest bg-[#7C5CFF]/10 px-2 py-0.5 rounded-md">
-                    {col.requests?.length || 0} {t.dashboard.itemsCount}
-                  </span>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-[9px] font-black text-[#7C5CFF] uppercase tracking-widest bg-[#7C5CFF]/10 px-2 py-0.5 rounded-md">
+                      {col.requests?.length || 0} HTTP
+                    </span>
+                    {(col.awsRequests?.length || 0) > 0 && (
+                      <span className="text-[9px] font-black text-amber-400 uppercase tracking-widest bg-amber-500/10 px-2 py-0.5 rounded-md">
+                        {col.awsRequests.length} AWS
+                      </span>
+                    )}
+                  </div>
                   {renamingColId === col.id ? (
                     <input 
                       autoFocus
@@ -395,18 +429,35 @@ export default function CollectionsView({ collections, t, onSelectRequest, onCre
             </div>
 
             <div className="p-6 space-y-6 overflow-y-auto">
-              <div className="space-y-2">
-                <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest border-b theme-border pb-1">{t.collection.tabs.requests}</h4>
+              <div className="space-y-2 p-4 rounded-2xl border border-[#7C5CFF]/20 bg-[#7C5CFF]/5">
+                <h4 className="text-[10px] font-black text-[#7C5CFF] uppercase tracking-widest border-b border-[#7C5CFF]/20 pb-2 flex items-center gap-2">
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                  HTTP Requests
+                </h4>
                 {exportingCol.requests?.length > 0 ? exportingCol.requests.map(item => renderExportItem(item, 'requests')) : <p className="text-xs text-slate-500 italic">{t.common.empty}</p>}
               </div>
+
+              <div className="space-y-2 p-4 rounded-2xl border border-amber-500/20 bg-amber-500/5">
+                <h4 className="text-[10px] font-black text-amber-400 uppercase tracking-widest border-b border-amber-500/20 pb-2 flex items-center gap-2">
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+                  AWS Actions
+                </h4>
+                {exportingCol.awsRequests?.length > 0 ? exportingCol.awsRequests.map(item => renderExportItem(item, 'aws')) : <p className="text-xs text-slate-500 italic">{t.common.empty}</p>}
+              </div>
               
-              <div className="space-y-2">
-                <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest border-b theme-border pb-1">{t.collection.tabs.workflows}</h4>
+              <div className="space-y-2 p-4 rounded-2xl border border-indigo-500/20 bg-indigo-500/5">
+                <h4 className="text-[10px] font-black text-indigo-400 uppercase tracking-widest border-b border-indigo-500/20 pb-2 flex items-center gap-2">
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                  {t.collection.tabs.workflows}
+                </h4>
                 {exportingCol.workflows?.length > 0 ? exportingCol.workflows.map(item => renderExportItem(item, 'workflows')) : <p className="text-xs text-slate-500 italic">{t.common.empty}</p>}
               </div>
 
-              <div className="space-y-2">
-                <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest border-b theme-border pb-1">{t.collection.tabs.mocks}</h4>
+              <div className="space-y-2 p-4 rounded-2xl border border-emerald-500/20 bg-emerald-500/5">
+                <h4 className="text-[10px] font-black text-emerald-400 uppercase tracking-widest border-b border-emerald-500/20 pb-2 flex items-center gap-2">
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2"/></svg>
+                  {t.collection.tabs.mocks}
+                </h4>
                 {exportingCol.mockFolders?.length > 0 ? exportingCol.mockFolders.map(item => renderExportItem(item, 'mocks')) : <p className="text-xs text-slate-500 italic">{t.common.empty}</p>}
               </div>
             </div>
