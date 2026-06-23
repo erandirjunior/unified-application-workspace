@@ -169,6 +169,17 @@ type SQSClient interface {
 	DeleteQueue(ctx context.Context, params *sqs.DeleteQueueInput, optFns ...func(*sqs.Options)) (*sqs.DeleteQueueOutput, error)
 }
 
+// Cache de clients SQS por credenciais+região para reutilização em workflows
+var (
+	sqsClientCache   = make(map[string]SQSClient)
+	sqsClientCacheMu sync.RWMutex
+)
+
+// sqsClientKey gera uma chave de cache baseada nas credenciais e região
+func sqsClientKey(req *AwsExecuteRequest) string {
+	return req.AwsAccessKey + "|" + req.AwsRegion + "|" + req.AwsSessionToken
+}
+
 // createSqsClientFn é a factory de SQS client (substituível em testes)
 var createSqsClientFn = createSqsClientReal
 
@@ -177,6 +188,16 @@ func createSqsClient(ctx context.Context, req *AwsExecuteRequest) (SQSClient, er
 }
 
 func createSqsClientReal(ctx context.Context, req *AwsExecuteRequest) (SQSClient, error) {
+	key := sqsClientKey(req)
+
+	// Verifica se já existe um client cacheado para estas credenciais
+	sqsClientCacheMu.RLock()
+	if cached, ok := sqsClientCache[key]; ok {
+		sqsClientCacheMu.RUnlock()
+		return cached, nil
+	}
+	sqsClientCacheMu.RUnlock()
+
 	region := req.AwsRegion
 	if region == "" {
 		region = "us-east-1"
@@ -197,7 +218,14 @@ func createSqsClientReal(ctx context.Context, req *AwsExecuteRequest) (SQSClient
 		return nil, fmt.Errorf("failed to load AWS config: %w", err)
 	}
 
-	return sqs.NewFromConfig(cfg), nil
+	client := sqs.NewFromConfig(cfg)
+
+	// Armazena no cache
+	sqsClientCacheMu.Lock()
+	sqsClientCache[key] = client
+	sqsClientCacheMu.Unlock()
+
+	return client, nil
 }
 
 func executeSqsAction(ctx context.Context, req *AwsExecuteRequest) AwsExecuteResponse {
