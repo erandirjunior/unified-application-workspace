@@ -29,6 +29,13 @@ export default function CollectionView({
   const [rightPanelTab, setRightPanelTab] = useState('docs');
   const [rightPanelSize, setRightPanelSize] = useState('normal'); // 'normal' | 'maximized' | 'minimized'
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  // AWS state (minimal - panel manages its own execution state)
+  const [selectedAwsAction, setSelectedAwsAction] = useState(null);
+  const [awsForm, setAwsForm] = useState({ name: 'AWS Action', awsAccessKey: '', awsSecretKey: '', awsSessionToken: '', awsRegion: 'us-east-1', awsService: 'sqs', awsAction: '', sqsQueueUrl: '', sqsMessageBody: '', sqsMessageGroupId: '', sqsDeduplicationId: '', sqsMaxMessages: 1, sqsWaitTime: 0, totalRequests: 1, duration: 1 });
+  const [awsIsRunning, setAwsIsRunning] = useState(false);
+  const awsActions = collection.awsRequests || [];
+
   const [selectedMock, setSelectedMock] = useState(null);
   const [isEditingMock, setIsEditingMock] = useState(false);
   const [monitoringMock, setMonitoringMock] = useState(null);
@@ -357,6 +364,39 @@ export default function CollectionView({
           handleAddNewAction={handleAddNewAction}
           handleAddNewWorkflow={handleAddNewWorkflow}
           handleAddNewMock={handleAddNewMock}
+          handleAddNewAwsAction={() => {
+            const newAction = { 
+              id: Date.now().toString() + Math.random().toString(36).substr(2, 9), 
+              name: 'AWS Action',
+              awsAccessKey: '', awsSecretKey: '', awsSessionToken: '',
+              awsRegion: 'us-east-1', awsService: 'sqs', awsAction: '',
+              sqsQueueUrl: '', sqsMessageBody: '', sqsMessageGroupId: '', sqsDeduplicationId: '',
+              sqsMaxMessages: 1, sqsWaitTime: 0, totalRequests: 1, duration: 1
+            };
+            onUpdateAwsRequests(collection.id, [...(collection.awsRequests || []), newAction]);
+            setSelectedAwsAction(newAction);
+            setAwsForm({ ...newAction });
+          }}
+          awsActions={awsActions}
+          selectedAwsAction={selectedAwsAction}
+          awsIsRunning={awsIsRunning}
+          onSelectAwsAction={(action) => { 
+            setSelectedAwsAction(action); setAwsForm({ ...action });
+          }}
+          onDeleteAwsAction={(id) => {
+            onUpdateAwsRequests(collection.id, (collection.awsRequests || []).filter(a => a.id !== id));
+            if (selectedAwsAction?.id === id) setSelectedAwsAction(null);
+          }}
+          onReorderAwsAction={(id, direction) => {
+            const items = [...(collection.awsRequests || [])];
+            const idx = items.findIndex(a => a.id === id);
+            if (idx === -1) return;
+            const newIdx = direction === 'up' ? idx - 1 : idx + 1;
+            if (newIdx < 0 || newIdx >= items.length) return;
+            const [removed] = items.splice(idx, 1);
+            items.splice(newIdx, 0, removed);
+            onUpdateAwsRequests(collection.id, items);
+          }}
           editorProps={editorProps}
           rightPanelSize={rightPanelSize}
           setRightPanelSize={setRightPanelSize}
@@ -413,6 +453,19 @@ export default function CollectionView({
               stopTest={stopTest}
               lastExecutedPayload={lastExecutedPayload}
               onSaveResponseToDoc={onSaveResponseToDoc}
+            />
+          ) : activeTab === 'aws' ? (
+            <AwsPanel
+              t={t}
+              collection={collection}
+              selectedAwsAction={selectedAwsAction}
+              setSelectedAwsAction={setSelectedAwsAction}
+              awsForm={awsForm}
+              setAwsForm={setAwsForm}
+              onUpdateAwsRequests={onUpdateAwsRequests}
+              rightPanelSize={rightPanelSize}
+              setRightPanelSize={setRightPanelSize}
+              activeEnvForDisplay={activeEnvForDisplay}
             />
           ) : (
             <MocksPanel
