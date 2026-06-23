@@ -72,7 +72,7 @@ export default function AwsConfigView({
             <div className="p-4 theme-surface space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">Access Key ID</label>
+                  <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">{t?.aws?.accessKeyId || 'Access Key ID'}</label>
                   <input
                     type="text"
                     className="input-base !py-3.5 !px-5 font-mono text-base rounded-xl theme-surface"
@@ -82,7 +82,7 @@ export default function AwsConfigView({
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">Secret Access Key</label>
+                  <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">{t?.aws?.secretAccessKey || 'Secret Access Key'}</label>
                   <input
                     type="password"
                     className="input-base !py-3.5 !px-5 font-mono text-base rounded-xl theme-surface"
@@ -94,7 +94,7 @@ export default function AwsConfigView({
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">Session Token <span className="text-slate-600 normal-case">(optional)</span></label>
+                  <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">{t?.aws?.sessionToken || 'Session Token'} <span className="text-slate-600 normal-case">{t?.aws?.optional || '(optional)'}</span></label>
                   <input
                     type="password"
                     className="input-base !py-3.5 !px-5 font-mono text-sm rounded-xl theme-surface"
@@ -104,7 +104,7 @@ export default function AwsConfigView({
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">Region</label>
+                  <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">{t?.aws?.region || 'Region'}</label>
                   <select
                     className="input-base !py-3.5 !px-5 text-base font-semibold rounded-xl theme-elevated"
                     value={awsRegion || 'us-east-1'}
@@ -195,7 +195,7 @@ export default function AwsConfigView({
                 {/* Queue URL - common to most actions */}
                 {awsAction !== 'listQueues' && awsAction !== 'createQueue' && (
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">Queue URL</label>
+                    <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">{t?.aws?.queueUrl || 'Queue URL'}</label>
                     <input
                       type="text"
                       className="input-base !py-3.5 !px-5 font-mono text-sm rounded-xl theme-surface"
@@ -209,7 +209,7 @@ export default function AwsConfigView({
                 {/* Create Queue - Queue Name */}
                 {awsAction === 'createQueue' && (
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">Queue Name</label>
+                    <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">{t?.aws?.queueName || 'Queue Name'}</label>
                     <input
                       type="text"
                       className="input-base !py-3.5 !px-5 font-mono text-sm rounded-xl theme-surface"
@@ -227,7 +227,7 @@ export default function AwsConfigView({
 
                     {/* 2. Message Group ID (FIFO only) */}
                     <div className="space-y-2">
-                      <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">Message Group ID <span className="text-slate-600 normal-case">(FIFO only)</span></label>
+                      <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">{t?.aws?.messageGroupId || 'Message Group ID'} <span className="text-slate-600 normal-case">{t?.aws?.fifoOnly || '(FIFO only)'}</span></label>
                       <input
                         type="text"
                         className="input-base !py-3.5 !px-5 font-mono text-sm rounded-xl theme-surface"
@@ -239,7 +239,7 @@ export default function AwsConfigView({
 
                     {/* 3. Deduplication ID (FIFO only) */}
                     <div className="space-y-2">
-                      <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">Deduplication ID <span className="text-slate-600 normal-case">(FIFO only)</span></label>
+                      <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">{t?.aws?.deduplicationId || 'Deduplication ID'} <span className="text-slate-600 normal-case">{t?.aws?.fifoOnly || '(FIFO only)'}</span></label>
                       <input
                         type="text"
                         className="input-base !py-3.5 !px-5 font-mono text-sm rounded-xl theme-surface"
@@ -251,7 +251,7 @@ export default function AwsConfigView({
 
                     {/* 4. Message Body */}
                     <div className="space-y-2">
-                      <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">Message Body</label>
+                      <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">{t?.aws?.messageBody || 'Message Body'}</label>
                       <textarea
                         className="input-base font-mono text-sm min-h-[150px] !theme-base !text-emerald-300 border-none shadow-xl p-4 rounded-2xl"
                         placeholder='{"orderId": "12345", "status": "pending"}'
@@ -263,7 +263,7 @@ export default function AwsConfigView({
                     {/* 5. Mensagens por segundo e Duração */}
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">{t?.config?.rps || 'Mensagens/s'}</label>
+                        <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">{t?.aws?.messagesPerSec || 'Mensagens/s'}</label>
                         <input type="number" min="1" className="input-base !py-3.5 !px-5 text-base font-semibold rounded-xl theme-surface" value={totalRequests || 1} onChange={(e) => { const v = e.target.value; if (v === '' || Number(v) >= 0) setTotalRequests(v); }} />
                       </div>
                       <div className="space-y-2">
@@ -279,7 +279,7 @@ export default function AwsConfigView({
                   <div className="space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">Max Messages <span className="text-slate-600 normal-case">(per request)</span></label>
+                        <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">{t?.aws?.maxMessages || 'Max Messages'} <span className="text-slate-600 normal-case">(per request)</span></label>
                         <input
                           type="number"
                           min="1"
@@ -290,7 +290,7 @@ export default function AwsConfigView({
                         />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">Wait Time (s)</label>
+                        <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">{t?.aws?.waitTime || 'Wait Time (s)'}</label>
                         <input
                           type="number"
                           min="0"
@@ -309,8 +309,8 @@ export default function AwsConfigView({
                         className="w-4 h-4 rounded border-slate-600 text-amber-500 focus:ring-amber-500"
                       />
                       <div>
-                        <span className="text-xs font-bold theme-text">Drain all messages</span>
-                        <p className="text-[10px] text-slate-500">Loop until queue is empty (can be stopped manually)</p>
+                        <span className="text-xs font-bold theme-text">{t?.aws?.drainAll || 'Drain all messages'}</span>
+                        <p className="text-[10px] text-slate-500">{t?.aws?.drainAllDesc || 'Loop until queue is empty (can be stopped manually)'}</p>
                       </div>
                     </label>
                     <label className="flex items-center gap-3 p-3 theme-elevated border theme-border rounded-xl cursor-pointer hover:border-rose-500/30 transition-all">
@@ -321,27 +321,27 @@ export default function AwsConfigView({
                         className="w-4 h-4 rounded border-slate-600 text-rose-500 focus:ring-rose-500"
                       />
                       <div>
-                        <span className="text-xs font-bold theme-text">Delete after receive</span>
-                        <p className="text-[10px] text-slate-500">Automatically acknowledge (delete) messages after reading</p>
+                        <span className="text-xs font-bold theme-text">{t?.aws?.deleteAfterReceive || 'Delete after receive'}</span>
+                        <p className="text-[10px] text-slate-500">{t?.aws?.deleteAfterReceiveDesc || 'Automatically acknowledge (delete) messages after reading'}</p>
                       </div>
                     </label>
 
                     {/* Extractions - extrair valores do body para variáveis */}
                     <div className="space-y-2 pt-2 border-t theme-border">
                       <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold text-emerald-400 uppercase tracking-tight ml-1">Extract to Variable</label>
+                        <label className="text-xs font-bold text-emerald-400 uppercase tracking-tight ml-1">{t?.aws?.extractToVar || 'Extract to Variable'}</label>
                       </div>
                       {(extractions || []).map((ex, i) => (
                         <div key={i} className="flex gap-2 items-center p-2 theme-elevated rounded-xl border theme-border">
-                          <input className="input-base !py-2 !px-3 flex-1 text-[10px] font-mono rounded-lg theme-surface" placeholder="JSON path (e.g. orderId)" value={ex.property || ''} onChange={(e) => { const n = [...extractions]; n[i] = { ...n[i], property: e.target.value }; setExtractions(n); }} />
+                          <input className="input-base !py-2 !px-3 flex-1 text-[10px] font-mono rounded-lg theme-surface" placeholder={t?.aws?.jsonPathPlaceholder || 'JSON path (e.g. orderId)'} value={ex.property || ''} onChange={(e) => { const n = [...extractions]; n[i] = { ...n[i], property: e.target.value }; setExtractions(n); }} />
                           <span className="text-[9px] text-slate-500">→</span>
-                          <input className="input-base !py-2 !px-3 flex-1 text-[10px] font-mono text-emerald-500 rounded-lg theme-surface" placeholder="Variable name" value={ex.varName || ''} onChange={(e) => { const n = [...extractions]; n[i] = { ...n[i], varName: e.target.value }; setExtractions(n); }} />
+                          <input className="input-base !py-2 !px-3 flex-1 text-[10px] font-mono text-emerald-500 rounded-lg theme-surface" placeholder={t?.aws?.varNamePlaceholder || 'Variable name'} value={ex.varName || ''} onChange={(e) => { const n = [...extractions]; n[i] = { ...n[i], varName: e.target.value }; setExtractions(n); }} />
                           <button onClick={() => setExtractions(extractions.filter((_, idx) => idx !== i))} className="text-slate-500 hover:text-rose-500 p-1">
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
                           </button>
                         </div>
                       ))}
-                      <button onClick={() => setExtractions([...(extractions || []), { property: '', varName: '' }])} className="text-[10px] font-bold text-emerald-500 hover:text-emerald-400 transition-colors uppercase tracking-wider">+ Add Extraction</button>
+                      <button onClick={() => setExtractions([...(extractions || []), { property: '', varName: '' }])} className="text-[10px] font-bold text-emerald-500 hover:text-emerald-400 transition-colors uppercase tracking-wider">{t?.aws?.addExtraction || '+ Add Extraction'}</button>
                     </div>
                   </div>
                 )}
@@ -349,7 +349,7 @@ export default function AwsConfigView({
                 {/* Delete Message */}
                 {awsAction === 'deleteMessage' && (
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">Receipt Handle</label>
+                    <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">{t?.aws?.receiptHandle || 'Receipt Handle'}</label>
                     <input
                       type="text"
                       className="input-base !py-3.5 !px-5 font-mono text-sm rounded-xl theme-surface"

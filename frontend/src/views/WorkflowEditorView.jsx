@@ -415,8 +415,8 @@ export default function WorkflowEditorView({ workflow, onUpdateWorkflow, onBack,
           <div className="theme-surface rounded-3xl w-full max-w-2xl shadow-2xl border theme-border flex flex-col max-h-[80vh] overflow-hidden animate-in zoom-in-95 duration-300">
             <div className="p-6 border-b theme-border flex justify-between items-center theme-elevated">
               <div>
-                <h3 className="text-lg font-bold text-white">HTTP Request</h3>
-                <p className="text-xs text-slate-500 mt-1">Crie um novo ou copie da coleção</p>
+                <h3 className="text-lg font-bold text-white">{t?.aws?.http?.title || 'HTTP Request'}</h3>
+                <p className="text-xs text-slate-500 mt-1">{t?.aws?.http?.subtitle || 'Crie um novo ou copie da coleção'}</p>
               </div>
               <button onClick={() => setIsCopyModalOpen(false)} className="text-slate-400 hover:text-rose-500 text-2xl">&times;</button>
             </div>
@@ -424,11 +424,11 @@ export default function WorkflowEditorView({ workflow, onUpdateWorkflow, onBack,
               <button onClick={() => { addStep(makeRequest()); setIsCopyModalOpen(false); }} className="w-full flex items-center justify-between p-3 bg-blue-600/10 border border-blue-500/30 rounded-xl hover:bg-blue-600/20 transition-all cursor-pointer group">
                 <div className="flex items-center gap-3">
                   <span className="text-sm">⚡</span>
-                  <span className="text-xs font-bold text-blue-400">Criar novo HTTP Request</span>
+                  <span className="text-xs font-bold text-blue-400">{t?.aws?.http?.createNew || 'Criar novo HTTP Request'}</span>
                 </div>
-                <span className="text-blue-400 font-bold text-[10px]">+ Criar</span>
+                <span className="text-blue-400 font-bold text-[10px]">{t?.aws?.http?.create || '+ Criar'}</span>
               </button>
-              <input type="text" placeholder={t.scenarios?.editor?.copyModal?.search || 'Pesquisar na coleção...'} className="w-full theme-elevated border theme-border theme-text rounded-xl px-4 py-2.5 text-xs placeholder:text-slate-600 outline-none" value={copySearch} onChange={(e) => setCopySearch(e.target.value)} />
+              <input type="text" placeholder={t?.aws?.http?.searchPlaceholder || t.scenarios?.editor?.copyModal?.search || 'Pesquisar na coleção...'} className="w-full theme-elevated border theme-border theme-text rounded-xl px-4 py-2.5 text-xs placeholder:text-slate-600 outline-none" value={copySearch} onChange={(e) => setCopySearch(e.target.value)} />
             </div>
             <div className="flex-1 overflow-y-auto p-4 space-y-2">
               {getAllRequests(collection?.requests).filter(r => r.name?.toLowerCase().includes(copySearch.toLowerCase()) || r.url?.toLowerCase().includes(copySearch.toLowerCase())).map(req => (
@@ -437,11 +437,11 @@ export default function WorkflowEditorView({ workflow, onUpdateWorkflow, onBack,
                     <span className="text-[9px] font-black px-1.5 py-0.5 rounded border border-blue-500/20 text-blue-400">{req.method}</span>
                     <span className="text-xs font-bold theme-text truncate">{req.name}</span>
                   </div>
-                  <span className="text-blue-400 opacity-0 group-hover:opacity-100 font-bold text-[10px]">Copiar →</span>
+                  <span className="text-blue-400 opacity-0 group-hover:opacity-100 font-bold text-[10px]">{t?.aws?.http?.copy || 'Copiar →'}</span>
                 </div>
               ))}
               {getAllRequests(collection?.requests).filter(r => r.name?.toLowerCase().includes(copySearch.toLowerCase()) || r.url?.toLowerCase().includes(copySearch.toLowerCase())).length === 0 && (
-                <div className="py-8 text-center text-slate-500 text-xs italic">{t.common?.empty || 'Nenhum request encontrado'}</div>
+                <div className="py-8 text-center text-slate-500 text-xs italic">{t?.aws?.http?.empty || 'Nenhum request encontrado'}</div>
               )}
             </div>
           </div>
@@ -454,8 +454,8 @@ export default function WorkflowEditorView({ workflow, onUpdateWorkflow, onBack,
           <div className="theme-surface rounded-3xl w-full max-w-2xl shadow-2xl border theme-border flex flex-col max-h-[80vh] overflow-hidden animate-in zoom-in-95 duration-300">
             <div className="p-6 border-b theme-border flex justify-between items-center theme-elevated">
               <div>
-                <h3 className="text-lg font-bold text-white">AWS Action</h3>
-                <p className="text-xs text-slate-500 mt-1">Crie uma nova ou copie da coleção</p>
+                <h3 className="text-lg font-bold text-white">{t?.aws?.workflow?.title || 'AWS Action'}</h3>
+                <p className="text-xs text-slate-500 mt-1">{t?.aws?.workflow?.subtitle || 'Crie uma nova ou copie da coleção'}</p>
               </div>
               <button onClick={() => setIsAwsCopyModalOpen(false)} className="text-slate-400 hover:text-rose-500 text-2xl">&times;</button>
             </div>
@@ -463,9 +463,9 @@ export default function WorkflowEditorView({ workflow, onUpdateWorkflow, onBack,
               <button onClick={() => { addStep(makeAwsStep()); setIsAwsCopyModalOpen(false); }} className="w-full flex items-center justify-between p-3 bg-amber-600/10 border border-amber-500/30 rounded-xl hover:bg-amber-600/20 transition-all cursor-pointer group">
                 <div className="flex items-center gap-3">
                   <span className="text-sm">☁️</span>
-                  <span className="text-xs font-bold text-amber-400">Criar nova AWS Action</span>
+                  <span className="text-xs font-bold text-amber-400">{t?.aws?.workflow?.createNew || 'Criar nova AWS Action'}</span>
                 </div>
-                <span className="text-amber-400 font-bold text-[10px]">+ Criar</span>
+                <span className="text-amber-400 font-bold text-[10px]">{t?.aws?.workflow?.create || '+ Criar'}</span>
               </button>
               <input type="text" placeholder={t.scenarios?.editor?.copyModal?.search || 'Pesquisar na coleção...'} className="w-full theme-elevated border theme-border theme-text rounded-xl px-4 py-2.5 text-xs placeholder:text-slate-600 outline-none" value={copySearch} onChange={(e) => setCopySearch(e.target.value)} />
             </div>
@@ -477,11 +477,11 @@ export default function WorkflowEditorView({ workflow, onUpdateWorkflow, onBack,
                     <span className="text-xs font-bold theme-text truncate">{action.name}</span>
                     {action.awsAction && <span className="text-[9px] text-slate-500">{action.awsAction}</span>}
                   </div>
-                  <span className="text-amber-400 opacity-0 group-hover:opacity-100 font-bold text-[10px]">Copiar →</span>
+                  <span className="text-amber-400 opacity-0 group-hover:opacity-100 font-bold text-[10px]">{t?.aws?.workflow?.copy || 'Copiar →'}</span>
                 </div>
               ))}
               {(collection?.awsRequests || []).filter(a => a.type !== 'folder').filter(a => a.name?.toLowerCase().includes(copySearch.toLowerCase())).length === 0 && (
-                <div className="py-8 text-center text-slate-500 text-xs italic">{t.common?.empty || 'Nenhuma action AWS na coleção'}</div>
+                <div className="py-8 text-center text-slate-500 text-xs italic">{t?.aws?.workflow?.empty || 'Nenhuma action AWS na coleção'}</div>
               )}
             </div>
           </div>

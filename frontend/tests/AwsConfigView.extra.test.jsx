@@ -33,19 +33,19 @@ describe('AwsConfigView - collapse/expand sections', () => {
     // Credentials section is open by default, input should be visible
     expect(screen.getByDisplayValue('AKIATEST')).toBeInTheDocument();
 
-    // Click to collapse (fallback text since pt locale has no aws keys)
-    fireEvent.click(screen.getByText('AWS Credentials'));
+    // Click to collapse
+    fireEvent.click(screen.getByText('Credenciais AWS'));
   });
 
   it('should collapse and expand the service section', () => {
     render(<AwsConfigView {...defaultProps} />);
     expect(screen.getByDisplayValue('Amazon SQS')).toBeInTheDocument();
-    fireEvent.click(screen.getByText('Service & Action'));
+    fireEvent.click(screen.getByText('Serviço & Ação'));
   });
 
   it('should collapse and expand the parameters section', () => {
     render(<AwsConfigView {...defaultProps} awsAction="sendMessage" />);
-    fireEvent.click(screen.getByText(/Parameters/));
+    fireEvent.click(screen.getByText(/Parâmetros/));
   });
 });
 
@@ -159,7 +159,7 @@ describe('AwsConfigView - extractions interactions', () => {
 
   it('should add a new extraction', () => {
     render(<AwsConfigView {...defaultProps} awsAction="receiveMessage" />);
-    fireEvent.click(screen.getByText(/\+ Add Extraction/));
+    fireEvent.click(screen.getByText(/\+ Adicionar Extração/));
     expect(defaultProps.setExtractions).toHaveBeenCalledWith([
       { property: 'data.orderId', varName: 'order_id' },
       { property: '', varName: '' }

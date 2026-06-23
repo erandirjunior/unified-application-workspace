@@ -53,16 +53,16 @@ describe('AwsConfigView', () => {
 
   it('should show receiveMessage fields with drain and delete options', () => {
     render(<AwsConfigView {...defaultProps} awsAction="receiveMessage" />);
-    expect(screen.getByText(/Max Messages/)).toBeInTheDocument();
-    expect(screen.getByText(/Wait Time/)).toBeInTheDocument();
-    expect(screen.getByText(/Drain all messages/)).toBeInTheDocument();
-    expect(screen.getByText(/Delete after receive/)).toBeInTheDocument();
+    expect(screen.getByText(/Max Mensagens/)).toBeInTheDocument();
+    expect(screen.getByText(/Tempo de Espera/)).toBeInTheDocument();
+    expect(screen.getByText(/Drenar todas as mensagens/)).toBeInTheDocument();
+    expect(screen.getByText(/Excluir após receber/)).toBeInTheDocument();
   });
 
   it('should show extractions section in receiveMessage', () => {
     render(<AwsConfigView {...defaultProps} awsAction="receiveMessage" />);
-    expect(screen.getByText(/Extract to Variable/)).toBeInTheDocument();
-    fireEvent.click(screen.getByText(/\+ Add Extraction/));
+    expect(screen.getByText(/Extrair para Variável/)).toBeInTheDocument();
+    fireEvent.click(screen.getByText(/\+ Adicionar Extração/));
     expect(defaultProps.setExtractions).toHaveBeenCalled();
   });
 
@@ -141,6 +141,6 @@ describe('AwsConfigView', () => {
 
   it('should render only queue url info for purge/getAttributes/deleteQueue', () => {
     render(<AwsConfigView {...defaultProps} awsAction="getQueueAttributes" />);
-    expect(screen.getByText(/only requires the Queue URL/)).toBeInTheDocument();
+    expect(screen.getByText(/requer apenas a Queue URL/)).toBeInTheDocument();
   });
 });
