@@ -35,6 +35,7 @@ type AwsExecuteRequest struct {
 	TotalRequests      interface{}       `json:"totalRequests"`
 	Duration           interface{}       `json:"duration"`
 	DeleteAfterReceive bool              `json:"deleteAfterReceive"`
+	Extractions        []Extraction      `json:"extractions"`
 	Variables          map[string]string `json:"variables"`
 }
 
@@ -81,8 +82,9 @@ type AwsExecuteResponse struct {
 	Duration      int64       `json:"duration,omitempty"`
 	TotalSent     int64       `json:"totalSent,omitempty"`
 	TotalSuccess  int64       `json:"totalSuccess,omitempty"`
-	TotalErrors   int64       `json:"totalErrors,omitempty"`
-	TotalDuration float64     `json:"totalDuration,omitempty"`
+	TotalErrors   int64             `json:"totalErrors,omitempty"`
+	TotalDuration float64           `json:"totalDuration,omitempty"`
+	ExtractedVars map[string]string `json:"extractedVars,omitempty"`
 }
 
 func awsExecuteHandler(w http.ResponseWriter, r *http.Request) {
@@ -397,6 +399,39 @@ func executeSqsSendMessageLoadStreaming(ctx context.Context, w http.ResponseWrit
 	flusher.Flush()
 }
 
+// extractAwsVars aplica as extrações configuradas no body da primeira mensagem recebida
+func extractAwsVars(messages []types.Message, extractions []Extraction) map[string]string {
+	if len(extractions) == 0 || len(messages) == 0 {
+		return nil
+	}
+	vars := make(map[string]string)
+	// Extrai do body da primeira mensagem
+	body := aws.ToString(messages[0].Body)
+	for _, ex := range extractions {
+		if ex.VarName == "" {
+			continue
+		}
+		val := ""
+		if ex.Source == "body" || ex.Source == "" {
+			if ex.Property != "" {
+				extracted, err := getJsonValue(body, ex.Property)
+				if err == nil {
+					val = extracted
+				}
+			} else {
+				val = body
+			}
+		}
+		if val != "" {
+			vars[ex.VarName] = val
+		}
+	}
+	if len(vars) == 0 {
+		return nil
+	}
+	return vars
+}
+
 func executeSqsReceiveMessage(ctx context.Context, client SQSClient, req *AwsExecuteRequest) AwsExecuteResponse {
 	if req.SqsQueueUrl == "" {
 		return AwsExecuteResponse{Success: false, Error: "Queue URL is required"}
@@ -445,6 +480,7 @@ func executeSqsReceiveMessage(ctx context.Context, client SQSClient, req *AwsExe
 			"messagesCount": len(messages),
 			"messages":      messages,
 		},
+		ExtractedVars: extractAwsVars(output.Messages, req.Extractions),
 	}
 }
 
@@ -472,6 +508,7 @@ func executeSqsReceiveMessageStreaming(ctx context.Context, w http.ResponseWrite
 	}
 
 	var totalReceived int64
+	var firstMessage *types.Message
 	startTime := time.Now()
 
 	for {
@@ -521,6 +558,10 @@ func executeSqsReceiveMessageStreaming(ctx context.Context, w http.ResponseWrite
 
 		for _, msg := range output.Messages {
 			totalReceived++
+			if firstMessage == nil {
+				msgCopy := msg
+				firstMessage = &msgCopy
+			}
 			logEntry := map[string]interface{}{
 				"type":          "log",
 				"messageId":     aws.ToString(msg.MessageId),
@@ -552,12 +593,19 @@ func executeSqsReceiveMessageStreaming(ctx context.Context, w http.ResponseWrite
 		}
 	}
 
-	summary, _ := json.Marshal(map[string]interface{}{
+	summaryData := map[string]interface{}{
 		"type":          "summary",
 		"success":       true,
 		"totalReceived": totalReceived,
 		"totalDuration": time.Since(startTime).Seconds(),
-	})
+	}
+	if firstMessage != nil && len(req.Extractions) > 0 {
+		extracted := extractAwsVars([]types.Message{*firstMessage}, req.Extractions)
+		if extracted != nil {
+			summaryData["extractedVars"] = extracted
+		}
+	}
+	summary, _ := json.Marshal(summaryData)
 	fmt.Fprintf(w, "%s\n", summary)
 	flusher.Flush()
 }

@@ -807,3 +807,62 @@ func TestExecuteSqsSendMessageLoad_Deprecated(t *testing.T) {
 	if result.Success { t.Error("Expected failure") }
 	if !strings.Contains(result.Error, "streaming") { t.Errorf("got %s", result.Error) }
 }
+
+func TestExtractAwsVars(t *testing.T) {
+	t.Run("extracts JSON path from first message body", func(t *testing.T) {
+		messages := []types.Message{
+			{Body: aws.String(`{"orderId":"abc-123","status":"completed","nested":{"value":42}}`)},
+			{Body: aws.String(`{"orderId":"def-456","status":"pending"}`)},
+		}
+		extractions := []Extraction{
+			{Source: "body", Property: "orderId", VarName: "order_id"},
+			{Source: "body", Property: "status", VarName: "order_status"},
+			{Source: "body", Property: "nested.value", VarName: "nested_val"},
+		}
+		vars := extractAwsVars(messages, extractions)
+		if vars["order_id"] != "abc-123" { t.Errorf("Expected abc-123, got %s", vars["order_id"]) }
+		if vars["order_status"] != "completed" { t.Errorf("Expected completed, got %s", vars["order_status"]) }
+		if vars["nested_val"] != "42" { t.Errorf("Expected 42, got %s", vars["nested_val"]) }
+	})
+
+	t.Run("extracts whole body when property is empty", func(t *testing.T) {
+		messages := []types.Message{
+			{Body: aws.String(`{"raw":"data"}`)},
+		}
+		extractions := []Extraction{
+			{Source: "body", Property: "", VarName: "full_body"},
+		}
+		vars := extractAwsVars(messages, extractions)
+		if vars["full_body"] != `{"raw":"data"}` { t.Errorf("got %s", vars["full_body"]) }
+	})
+
+	t.Run("returns nil when no extractions", func(t *testing.T) {
+		messages := []types.Message{{Body: aws.String(`{"x":1}`)}}
+		vars := extractAwsVars(messages, nil)
+		if vars != nil { t.Error("Expected nil") }
+	})
+
+	t.Run("returns nil when no messages", func(t *testing.T) {
+		extractions := []Extraction{{Source: "body", Property: "x", VarName: "v"}}
+		vars := extractAwsVars(nil, extractions)
+		if vars != nil { t.Error("Expected nil") }
+	})
+
+	t.Run("skips extraction with empty VarName", func(t *testing.T) {
+		messages := []types.Message{{Body: aws.String(`{"x":"val"}`)}}
+		extractions := []Extraction{
+			{Source: "body", Property: "x", VarName: ""},
+		}
+		vars := extractAwsVars(messages, extractions)
+		if vars != nil { t.Error("Expected nil for empty VarName") }
+	})
+
+	t.Run("skips extraction when JSON path not found", func(t *testing.T) {
+		messages := []types.Message{{Body: aws.String(`{"x":1}`)}}
+		extractions := []Extraction{
+			{Source: "body", Property: "nonexistent", VarName: "v"},
+		}
+		vars := extractAwsVars(messages, extractions)
+		if vars != nil { t.Error("Expected nil when path not found") }
+	})
+}
