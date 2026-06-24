@@ -260,7 +260,7 @@ export default function AwsPanel({ t, collection, selectedAwsAction, setSelected
         </div>
       )}
       {/* Coluna 3: Execução */}
-      <div className={`flex flex-col theme-surface transition-all duration-500 border-l theme-border ${rightPanelSize === 'maximized' ? 'flex-1' : rightPanelSize === 'minimized' ? 'w-12' : 'w-[450px]'}`}>
+      <div className={`flex flex-col theme-surface transition-all duration-500 border-l theme-border ${rightPanelSize === 'maximized' ? 'flex-1' : rightPanelSize === 'minimized' ? 'w-12' : 'w-[clamp(350px,35%,500px)]'}`}>
         <div className={`p-4 border-b theme-border shrink-0 flex items-center gap-3 ${rightPanelSize === 'minimized' ? 'flex-col !p-2' : ''}`}>
           {rightPanelSize !== 'minimized' && <h3 className="text-[10px] font-black uppercase tracking-widest theme-text flex-1">{t.config.panels.execution}</h3>}
           {rightPanelSize !== 'minimized' && awsIsRunning && <button onClick={handleStop} className="px-3 py-1.5 text-[9px] font-bold text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg hover:bg-rose-500 hover:text-white transition-all uppercase tracking-wider">{t?.report?.stop || 'STOP'}</button>}
