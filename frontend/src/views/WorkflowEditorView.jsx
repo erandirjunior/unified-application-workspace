@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import WorkflowFlowchart from '../components/workflow/WorkflowFlowchart';
+import AwsConfigView from '../AwsConfigView';
+import ConfigView from './ConfigView';
 
 export default function WorkflowEditorView({ workflow, onUpdateWorkflow, onBack, onRun, onEditStep, collection, t }) {
   const [name, setName] = useState(workflow?.name || '');
@@ -126,6 +128,7 @@ export default function WorkflowEditorView({ workflow, onUpdateWorkflow, onBack,
   const makeLoop = () => ({ id: Date.now().toString() + Math.random().toString(36).substr(2, 9), type: 'loop', loop: { source: 'status', property: '', operator: '==', target: '200', maxIter: 10, logic: 'and', conditions: [] }, steps: [] });
   const makeCondition = () => ({ id: Date.now().toString() + Math.random().toString(36).substr(2, 9), type: 'condition', condition: { source: 'status', property: '', operator: '==', target: '200', logic: 'and', conditions: [] }, steps: [], elseSteps: [] });
   const makeWait = () => ({ id: Date.now().toString() + Math.random().toString(36).substr(2, 9), type: 'wait', name: 'Pausa (5s)', url: '5' });
+  const makeAwsStep = () => ({ id: Date.now().toString() + Math.random().toString(36).substr(2, 9), type: 'aws', name: 'SQS Action', awsAccessKey: '', awsSecretKey: '', awsSessionToken: '', awsRegion: 'us-east-1', awsService: 'sqs', awsAction: '', sqsQueueUrl: '', sqsMessageBody: '', sqsMessageGroupId: '', sqsDeduplicationId: '', sqsMaxMessages: 1, sqsWaitTime: 0, totalRequests: 1, duration: 0 });
 
   const getAllRequests = (items) => {
     let reqs = [];
@@ -158,7 +161,7 @@ export default function WorkflowEditorView({ workflow, onUpdateWorkflow, onBack,
       case 'loop': return { icon: '🔁', color: 'rose', label: 'Loop' };
       case 'condition': return { icon: '🔀', color: 'cyan', label: 'If/Else' };
       case 'wait': return { icon: '⏳', color: 'amber', label: 'Wait' };
-      case 'aws': return { icon: '☁️', color: 'amber', label: 'AWS' };
+      case 'aws': return { icon: '☁️', color: 'amber', label: 'SQS' };
       default: return { icon: '→', color: 'blue', label: 'Request' };
     }
   };
@@ -246,8 +249,8 @@ export default function WorkflowEditorView({ workflow, onUpdateWorkflow, onBack,
             <h3 className="text-[9px] font-black text-slate-500 uppercase mb-3 tracking-widest">{t.scenarios?.editor?.addComponents || 'Adicionar'}</h3>
             <div className="flex flex-col gap-1.5">
               {[
-                { fn: () => addStep(makeRequest()), icon: '⚡', label: t.workflows?.editor?.addAction || 'HTTP Request', color: 'blue' },
-                { fn: () => setIsCopyModalOpen(true), icon: '📋', label: t.workflows?.editor?.copyLabel || 'Copiar HTTP', color: 'emerald' },
+                { fn: () => setIsCopyModalOpen(true), icon: '⚡', label: 'HTTP Request', color: 'blue' },
+                { fn: () => setIsAwsCopyModalOpen(true), icon: '☁️', label: 'AWS', color: 'amber' },
                 { fn: () => addStep(makeParallel()), icon: '⫘', label: 'Parallel', color: 'indigo' },
                 { fn: () => addStep(makeLoop()), icon: '🔁', label: 'Loop', color: 'rose' },
                 { fn: () => addStep(makeCondition()), icon: '🔀', label: 'If/Else', color: 'cyan' },
@@ -362,7 +365,7 @@ export default function WorkflowEditorView({ workflow, onUpdateWorkflow, onBack,
                         ) : (
                           <div className="flex items-center gap-2 overflow-hidden">
                             {step.type === 'aws' ? (
-                              <span className="text-[9px] font-black px-1.5 py-0.5 rounded border border-amber-500/20 text-amber-400 bg-amber-900/20 uppercase shrink-0">AWS</span>
+                              <span className="text-[9px] font-black px-1.5 py-0.5 rounded border border-amber-500/20 text-amber-400 bg-amber-900/20 uppercase shrink-0">SQS</span>
                             ) : (
                               <span className="text-[9px] font-black px-1.5 py-0.5 rounded border border-blue-500/20 text-blue-400 uppercase shrink-0">{step.method}</span>
                             )}
@@ -473,7 +476,7 @@ export default function WorkflowEditorView({ workflow, onUpdateWorkflow, onBack,
               {(collection?.awsRequests || []).filter(a => a.type !== 'folder').filter(a => a.name?.toLowerCase().includes(copySearch.toLowerCase())).map(action => (
                 <div key={action.id} onClick={() => copyAwsActionToWorkflow(action)} className="flex items-center justify-between p-3 theme-elevated border theme-border rounded-xl hover:border-amber-500/30 transition-all cursor-pointer group">
                   <div className="flex items-center gap-3 overflow-hidden">
-                    <span className="text-[9px] font-black px-1.5 py-0.5 rounded border border-amber-500/20 text-amber-400 bg-amber-900/20">AWS</span>
+                    <span className="text-[9px] font-black px-1.5 py-0.5 rounded border border-amber-500/20 text-amber-400 bg-amber-900/20">SQS</span>
                     <span className="text-xs font-bold theme-text truncate">{action.name}</span>
                     {action.awsAction && <span className="text-[9px] text-slate-500">{action.awsAction}</span>}
                   </div>
@@ -512,6 +515,9 @@ export default function WorkflowEditorView({ workflow, onUpdateWorkflow, onBack,
                 totalRequests={editingHttpStep.totalRequests || 1} setTotalRequests={(v) => setEditingHttpStep(prev => ({ ...prev, totalRequests: v }))}
                 duration={editingHttpStep.duration || 0} setDuration={(v) => setEditingHttpStep(prev => ({ ...prev, duration: v }))}
                 rampUp={editingHttpStep.rampUp || 0} setRampUp={(v) => setEditingHttpStep(prev => ({ ...prev, rampUp: v }))}
+                mode={editingHttpStep.mode || 'rps'} setMode={(v) => setEditingHttpStep(prev => ({ ...prev, mode: v }))}
+                workers={editingHttpStep.workers || 1} setWorkers={(v) => setEditingHttpStep(prev => ({ ...prev, workers: v }))}
+                captureBody={editingHttpStep.captureBody ?? false} setCaptureBody={(v) => setEditingHttpStep(prev => ({ ...prev, captureBody: v }))}
                 methodStyles={{ GET: 'text-emerald-400', POST: 'text-amber-400', PUT: 'text-blue-400', DELETE: 'text-rose-400', PATCH: 'text-purple-400' }}
                 headers={editingHttpStep.headers || []}
                 addHeader={() => setEditingHttpStep(prev => ({ ...prev, headers: [...(prev.headers || []), { key: '', value: '' }] }))}
@@ -561,7 +567,7 @@ export default function WorkflowEditorView({ workflow, onUpdateWorkflow, onBack,
           <div className="theme-surface rounded-3xl w-full max-w-3xl shadow-2xl border theme-border flex flex-col max-h-[85vh] overflow-hidden animate-in zoom-in-95 duration-300">
             <div className="p-6 border-b theme-border flex justify-between items-center theme-elevated">
               <div className="flex items-center gap-3">
-                <span className="text-[9px] font-black px-2 py-1 rounded border border-amber-500/20 text-amber-400 bg-amber-900/20">AWS</span>
+                <span className="text-[9px] font-black px-2 py-1 rounded border border-amber-500/20 text-amber-400 bg-amber-900/20">SQS</span>
                 <input 
                   className="text-lg font-bold theme-text bg-transparent border-none outline-none focus:ring-2 focus:ring-amber-500/30 rounded px-2"
                   value={editingAwsStep.name || ''}

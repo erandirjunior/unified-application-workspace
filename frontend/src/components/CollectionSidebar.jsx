@@ -635,7 +635,7 @@ export default function CollectionSidebar({
                               : 'bg-transparent border-transparent hover:bg-white/5 text-slate-400'
                           } pr-2`}
                         >
-                          <span className="w-[42px] p-1 h-4.5 rounded flex items-center justify-center text-[8px] font-black shrink-0 tracking-widest bg-amber-900/30 text-amber-400">AWS</span>
+                          <span className="w-[42px] p-1 h-4.5 rounded flex items-center justify-center text-[8px] font-black shrink-0 tracking-widest bg-amber-900/30 text-amber-400">SQS</span>
                           <span className="text-sm font-medium theme-text truncate flex-1">{subAction.name}</span>
                         </div>
                       ))}
@@ -652,7 +652,7 @@ export default function CollectionSidebar({
                       : 'bg-transparent border-transparent hover:bg-white/5 text-slate-400'
                   } pr-2`}
                 >
-                  <span className="w-[42px] p-1 h-4.5 rounded flex items-center justify-center text-[8px] font-black shrink-0 tracking-widest bg-amber-900/30 text-amber-400">AWS</span>
+                  <span className="w-[42px] p-1 h-4.5 rounded flex items-center justify-center text-[8px] font-black shrink-0 tracking-widest bg-amber-900/30 text-amber-400">SQS</span>
                   <span className="text-sm font-medium theme-text truncate flex-1">{action.name}</span>
                   {awsIsRunning && selectedAwsAction?.id === action.id && (
                     <span className="w-3 h-3 border-2 border-amber-500 border-t-transparent rounded-full animate-spin shrink-0"></span>

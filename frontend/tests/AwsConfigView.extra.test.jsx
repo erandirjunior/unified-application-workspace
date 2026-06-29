@@ -241,9 +241,9 @@ describe('AwsConfigView - dynamic variables modal', () => {
   it('should close modal when clicking the X button', () => {
     render(<AwsConfigView {...defaultProps} />);
     fireEvent.click(screen.getByText(pt.config.variables));
-    expect(screen.getByText(pt.config.dynamicVars.title)).toBeInTheDocument();
-    // Click the × close button
-    fireEvent.click(screen.getByText('×'));
-    expect(screen.queryByText(pt.config.dynamicVars.title)).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(pt.config.dynamicVars.title);
+    // Click the × close button (inside the modal header)
+    fireEvent.click(screen.getAllByText('×')[0]);
+    expect(screen.queryByRole('heading', { level: 3 })).not.toBeInTheDocument();
   });
 });

@@ -53,9 +53,9 @@ describe('WorkflowEditorView', () => {
   it('should add a request step when clicking HTTP button', () => {
     const onUpdate = vi.fn();
     render(<WorkflowEditorView {...defaultProps} onUpdateWorkflow={onUpdate} />);
-    fireEvent.click(screen.getByText('HTTP'));
+    fireEvent.click(screen.getByText('HTTP Request'));
     fireEvent.click(screen.getByText('Criar novo HTTP Request'));
-    expect(screen.getByText('Action')).toBeInTheDocument();
+    expect(screen.getByText('HTTP Request', { selector: '.text-xs' })).toBeInTheDocument();
   });
 
   it('should add a wait step', () => {
@@ -99,13 +99,13 @@ describe('WorkflowEditorView', () => {
 
   it('should open copy modal when clicking HTTP', () => {
     render(<WorkflowEditorView {...defaultProps} />);
-    fireEvent.click(screen.getByText('HTTP'));
+    fireEvent.click(screen.getByText('HTTP Request'));
     expect(screen.getByText('Existing Req')).toBeInTheDocument();
   });
 
   it('should copy a request from collection', () => {
     render(<WorkflowEditorView {...defaultProps} />);
-    fireEvent.click(screen.getByText('HTTP'));
+    fireEvent.click(screen.getByText('HTTP Request'));
     fireEvent.click(screen.getByText('Existing Req'));
     // After copy, modal closes and new step appears
     expect(screen.getAllByText('Existing Req').length).toBeGreaterThanOrEqual(1);
@@ -122,7 +122,8 @@ describe('WorkflowEditorView', () => {
   it('should sync steps with onUpdateWorkflow', () => {
     const onUpdate = vi.fn();
     render(<WorkflowEditorView {...defaultProps} onUpdateWorkflow={onUpdate} />);
-    fireEvent.click(screen.getAllByText('Action')[0]);
+    fireEvent.click(screen.getByText('HTTP Request'));
+    fireEvent.click(screen.getByText('Criar novo HTTP Request'));
     expect(onUpdate).toHaveBeenCalled();
   });
 
@@ -465,7 +466,7 @@ describe('WorkflowEditorView', () => {
       { id: 'f1', name: 'Folder', type: 'folder', requests: [{ id: 'r3', name: 'Nested', method: 'GET', url: '/nested', type: 'request' }] }
     ]};
     render(<WorkflowEditorView {...defaultProps} collection={col} />);
-    fireEvent.click(screen.getByText('HTTP'));
+    fireEvent.click(screen.getByText('HTTP Request'));
     
     // All items should be visible initially (including nested)
     expect(screen.getByText('Login API')).toBeInTheDocument();
@@ -481,7 +482,7 @@ describe('WorkflowEditorView', () => {
 
   it('should close copy modal with the X button', () => {
     render(<WorkflowEditorView {...defaultProps} />);
-    fireEvent.click(screen.getByText('HTTP'));
+    fireEvent.click(screen.getByText('HTTP Request'));
     expect(screen.getByText('Existing Req')).toBeInTheDocument();
     
     fireEvent.click(screen.getByText('×'));
@@ -503,7 +504,7 @@ describe('WorkflowEditorView', () => {
     fireEvent.click(screen.getByText('Editar →'));
     
     // Add a step inside
-    fireEvent.click(screen.getAllByText('HTTP')[0]);
+    fireEvent.click(screen.getByText('HTTP Request'));
     fireEvent.click(screen.getByText('Criar novo HTTP Request'));
     expect(onUpdate).toHaveBeenCalled();
   });

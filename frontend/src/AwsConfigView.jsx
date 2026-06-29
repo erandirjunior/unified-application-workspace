@@ -28,6 +28,8 @@ export default function AwsConfigView({
   const [isServiceOpen, setIsServiceOpen] = useState(true);
   const [isParamsOpen, setIsParamsOpen] = useState(true);
   const [isVarsModalOpen, setIsVarsModalOpen] = useState(false);
+  const [showSecret, setShowSecret] = useState(false);
+  const [showSessionToken, setShowSessionToken] = useState(false);
 
   const sqsActions = [
     { value: 'sendMessage', label: 'Send Message' },
@@ -83,25 +85,53 @@ export default function AwsConfigView({
                 </div>
                 <div className="space-y-2">
                   <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">{t?.aws?.secretAccessKey || 'Secret Access Key'}</label>
-                  <input
-                    type="password"
-                    className="input-base !py-3.5 !px-5 font-mono text-base rounded-xl theme-surface"
-                    placeholder="wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
-                    value={awsSecretKey || ''}
-                    onChange={(e) => setAwsSecretKey(e.target.value)}
-                  />
+                  <div className="relative">
+                    <input
+                      type={showSecret ? 'text' : 'password'}
+                      className="input-base !py-3.5 !px-5 !pr-12 font-mono text-base rounded-xl theme-surface w-full"
+                      placeholder="wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+                      value={awsSecretKey || ''}
+                      onChange={(e) => setAwsSecretKey(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowSecret(!showSecret)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 transition-colors p-1"
+                      tabIndex={-1}
+                    >
+                      {showSecret ? (
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L6.59 6.59m7.532 7.532l3.29 3.29M3 3l18 18"/></svg>
+                      ) : (
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                      )}
+                    </button>
+                  </div>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">{t?.aws?.sessionToken || 'Session Token'} <span className="text-slate-600 normal-case">{t?.aws?.optional || '(optional)'}</span></label>
-                  <input
-                    type="password"
-                    className="input-base !py-3.5 !px-5 font-mono text-sm rounded-xl theme-surface"
-                    placeholder="FwoGZXIvYXdzEBYaD..."
-                    value={awsSessionToken || ''}
-                    onChange={(e) => setAwsSessionToken(e.target.value)}
-                  />
+                  <div className="relative">
+                    <input
+                      type={showSessionToken ? 'text' : 'password'}
+                      className="input-base !py-3.5 !px-5 !pr-12 font-mono text-sm rounded-xl theme-surface w-full"
+                      placeholder="FwoGZXIvYXdzEBYaD..."
+                      value={awsSessionToken || ''}
+                      onChange={(e) => setAwsSessionToken(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowSessionToken(!showSessionToken)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 transition-colors p-1"
+                      tabIndex={-1}
+                    >
+                      {showSessionToken ? (
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L6.59 6.59m7.532 7.532l3.29 3.29M3 3l18 18"/></svg>
+                      ) : (
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                      )}
+                    </button>
+                  </div>
                 </div>
                 <div className="space-y-2">
                   <label className="text-xs font-bold text-slate-400 uppercase tracking-tight ml-1">{t?.aws?.region || 'Region'}</label>
@@ -398,8 +428,8 @@ export default function AwsConfigView({
                 ))}
               </div>
               <div className="mt-4 p-3 theme-elevated border theme-border rounded-xl">
-                <p className="text-[10px] font-bold text-amber-400 uppercase tracking-widest mb-2">Variáveis de Ambiente</p>
-                <p className="text-xs text-slate-500">Use <code className="text-emerald-400">{`{{nome_da_variavel}}`}</code> para referenciar variáveis definidas no ambiente ativo da coleção.</p>
+                <p className="text-[10px] font-bold text-amber-400 uppercase tracking-widest mb-2">{t?.aws?.envVarsTitle || 'Variáveis de Ambiente'}</p>
+                <p className="text-xs text-slate-500">{t?.aws?.envVarsDescription || 'Use {{nome_da_variavel}} para referenciar variáveis definidas no ambiente ativo da coleção.'}</p>
               </div>
             </div>
             <div className="p-4 theme-elevated border-t theme-border flex justify-end">

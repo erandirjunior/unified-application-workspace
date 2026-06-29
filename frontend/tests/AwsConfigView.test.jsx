@@ -118,7 +118,7 @@ describe('AwsConfigView', () => {
   it('should show and close dynamic variables modal', () => {
     render(<AwsConfigView {...defaultProps} />);
     fireEvent.click(screen.getByText(pt.config.variables));
-    expect(screen.getByText(pt.config.dynamicVars.title)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(pt.config.dynamicVars.title);
     fireEvent.click(screen.getByText(pt.config.done));
   });
 

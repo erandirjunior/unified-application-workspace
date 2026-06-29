@@ -199,7 +199,7 @@ export default function WorkflowFlowchart({ steps }) {
         }}
       >
         <Background color="#334155" gap={20} size={1} />
-        <Controls className="!bg-slate-800 !border-slate-700 !rounded-xl !shadow-xl" />
+        <Controls className="!bg-slate-800 !border-slate-700 !rounded-xl !shadow-xl [&_button]:!bg-slate-700 [&_button]:!border-slate-600 [&_button]:!text-slate-300 [&_button]:hover:!bg-slate-600 [&_button_svg]:!fill-slate-300" />
       </ReactFlow>
     </div>
   );

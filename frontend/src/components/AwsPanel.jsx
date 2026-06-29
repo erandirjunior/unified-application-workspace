@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import AwsConfigView from '../AwsConfigView';
-import SaveRequestForm from '../SaveRequestForm';
+import SaveRequestForm from '../views/SaveRequestForm';
 import { API_BASE } from '../utils/config';
 
 function AwsLogItem({ log }) {

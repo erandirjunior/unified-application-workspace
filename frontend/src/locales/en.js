@@ -493,13 +493,15 @@ export const en = {
     secretAccessKey: "Secret Access Key",
     sessionToken: "Session Token",
     messagesPerSec: "Messages/s",
+    envVarsTitle: "Environment Variables",
+    envVarsDescription: "Use {{variable_name}} to reference variables defined in the collection's active environment.",
     workflow: {
-      title: "AWS Action",
+      title: "SQS Action",
       subtitle: "Create a new one or copy from collection",
-      createNew: "Create new AWS Action",
+      createNew: "Create new SQS Action",
       create: "+ Create",
       copy: "Copy →",
-      empty: "No AWS actions in collection"
+      empty: "No SQS actions in collection"
     },
     http: {
       title: "HTTP Request",

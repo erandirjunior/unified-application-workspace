@@ -4,13 +4,14 @@ import CollectionSidebar from '../components/CollectionSidebar';
 import RequestsPanel from '../components/RequestsPanel';
 import WorkflowsPanel from '../components/workflow/WorkflowsPanel';
 import MocksPanel from '../components/mocks/MocksPanel';
+import AwsPanel from '../components/AwsPanel';
 import { API_BASE } from '../utils/config';
 
 export default function CollectionView({ 
   collection, t, onSelectRequest, onUpdateName, onViewDocumentation, onRunRequest, 
   onRunSingleRequest, onBack, onAddRequest, onAddFolder, onImportCurl,
   onMoveRequest, onDeleteRequest, onDeleteFolder, onDeleteWorkflow, onReorderItem, onUpdateFolderName,
-  onUpdateEnvironments, onSetActiveEnvironment, onUpdateScenarios, onUpdateWorkflows, onUpdateMockFolders,
+  onUpdateEnvironments, onSetActiveEnvironment, onUpdateScenarios, onUpdateWorkflows, onUpdateMockFolders, onUpdateAwsRequests,
   reportData, requestLogs, liveStats, isRunning, stopTest, sendRequests, lastExecutedPayload, onSaveResponseToDoc,
   docProps,
   selectedRequestIds = [], onToggleSelection, onViewUnifiedDoc,

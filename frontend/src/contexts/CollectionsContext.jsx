@@ -230,6 +230,7 @@ export function CollectionsProvider({ children }) {
     moveRequestInCollection: colMethods.moveRequestInCollection,
     updateCollectionWorkflows: colMethods.updateCollectionWorkflows,
     updateCollectionMockFolders: colMethods.updateCollectionMockFolders,
+    updateCollectionAwsRequests: colMethods.updateCollectionAwsRequests,
   };
 
   return (
