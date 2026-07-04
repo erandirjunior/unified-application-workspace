@@ -53,6 +53,8 @@ export default function CollectionSidebar({
   filteredMocks,
   sidebarCollapsed,
   setSidebarCollapsed,
+  sidebarWidth,
+  isResizing,
 }) {
   const [expandedFolders, setExpandedFolders] = useState({});
   const [isDraggingOverRoot, setIsDraggingOverRoot] = useState(false);
@@ -425,7 +427,7 @@ export default function CollectionSidebar({
   );
 
   return (
-    <div className={`border-r theme-border flex flex-col theme-base transition-all duration-300 ${sidebarCollapsed ? 'w-12' : 'w-[clamp(240px,22%,320px)]'}`}>
+    <div className={`border-r theme-border flex flex-col theme-base ${isResizing ? '' : 'transition-all duration-300'} ${sidebarCollapsed ? 'w-12' : ''}`} style={!sidebarCollapsed ? { width: `${sidebarWidth}px`, minWidth: '180px', maxWidth: '500px' } : undefined}>
       {sidebarCollapsed && (
         <div className="flex-1 flex flex-col items-center justify-end pb-4">
           <button 

@@ -30,6 +30,8 @@ export default function CollectionView({
   const [rightPanelTab, setRightPanelTab] = useState('docs');
   const [rightPanelSize, setRightPanelSize] = useState('normal'); // 'normal' | 'maximized' | 'minimized'
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarWidth, setSidebarWidth] = useState(280);
+  const [isResizing, setIsResizing] = useState(false);
 
   // AWS state (minimal - panel manages its own execution state)
   const [selectedAwsAction, setSelectedAwsAction] = useState(null);
@@ -406,7 +408,40 @@ export default function CollectionView({
           filteredMocks={filteredMocks}
           sidebarCollapsed={sidebarCollapsed}
           setSidebarCollapsed={setSidebarCollapsed}
+          sidebarWidth={sidebarWidth}
+          isResizing={isResizing}
         />
+
+        {/* Resize Handle */}
+        {!sidebarCollapsed && (
+          <div
+            className="w-1 cursor-col-resize hover:bg-[#7C5CFF]/40 active:bg-[#7C5CFF]/60 transition-colors shrink-0 relative group"
+            onMouseDown={(e) => {
+              e.preventDefault();
+              const startX = e.clientX;
+              const startWidth = sidebarWidth;
+              setIsResizing(true);
+              const onMouseMove = (ev) => {
+                const diff = ev.clientX - startX;
+                const newWidth = Math.min(Math.max(startWidth + diff, 180), 500);
+                setSidebarWidth(newWidth);
+              };
+              const onMouseUp = () => {
+                document.removeEventListener('mousemove', onMouseMove);
+                document.removeEventListener('mouseup', onMouseUp);
+                document.body.style.cursor = '';
+                document.body.style.userSelect = '';
+                setIsResizing(false);
+              };
+              document.addEventListener('mousemove', onMouseMove);
+              document.addEventListener('mouseup', onMouseUp);
+              document.body.style.cursor = 'col-resize';
+              document.body.style.userSelect = 'none';
+            }}
+          >
+            <div className="absolute inset-y-0 -left-1 -right-1 group-hover:bg-[#7C5CFF]/10" />
+          </div>
+        )}
 
         {/* Área Principal (Colunas 2 e 3) */}
         <div className="flex-1 flex overflow-hidden">
