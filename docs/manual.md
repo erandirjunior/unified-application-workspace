@@ -361,7 +361,72 @@ Use a funcionalidade de **Exportar Coleção** para criar backups em JSON que po
 
 ---
 
-## 13. Atalhos e Dicas
+## 14. Integração AWS SQS
+
+### O que é?
+
+A integração com SQS permite interagir diretamente com filas Amazon SQS a partir da interface do UAW. Você pode enviar, receber e gerenciar mensagens sem precisar de ferramentas externas como o AWS CLI.
+
+### Configuração
+
+1. Dentro de uma coleção, vá para a aba **Actions** e selecione **AWS** no dropdown.
+2. Configure as **Credenciais AWS**: Access Key ID, Secret Access Key e opcionalmente Session Token.
+3. Selecione a **Região** onde sua fila está localizada.
+4. Selecione a **Ação** a ser executada.
+
+### Ações Suportadas
+
+| Ação | Descrição |
+|------|-----------|
+| Send Message | Envia uma mensagem para a fila especificada |
+| Receive Message | Faz polling da fila buscando mensagens disponíveis |
+| Delete Message | Exclui uma mensagem pelo receipt handle |
+| Purge Queue | Remove todas as mensagens da fila |
+| Get Queue Attributes | Retorna metadados da fila (qtd mensagens, delay, etc.) |
+| List Queues | Lista todas as filas na região configurada |
+| Create Queue | Cria uma nova fila SQS |
+| Delete Queue | Exclui permanentemente uma fila |
+
+### Enviar Mensagem (Send Message)
+
+- **Queue URL**: A URL completa da fila SQS.
+- **Corpo da Mensagem**: O conteúdo da mensagem (suporta `{{variáveis}}`).
+- **Message Group ID**: Obrigatório para filas FIFO.
+- **Deduplication ID**: Opcional, previne mensagens duplicadas em filas FIFO.
+
+### Receber Mensagem (Receive Message)
+
+- **Queue URL**: A fila para fazer polling.
+- **Max Mensagens**: Quantidade de mensagens por poll (1-10).
+- **Tempo de Espera**: Duração do long-polling em segundos (0-20).
+- **Excluir após receber**: Exclui as mensagens automaticamente após leitura.
+- **Drenar todas as mensagens**: Loop contínuo até a fila esvaziar (útil para limpar uma fila).
+
+### Extrair para Variável
+
+Ao receber mensagens, você pode extrair valores do corpo da mensagem para variáveis:
+- **JSON Path**: O caminho até o valor (ex: `orderId`, `data.status`).
+- **Nome da Variável**: O nome acessível como `{{varName}}` em requests subsequentes.
+
+### Teste de Carga no SQS
+
+É possível configurar parâmetros de carga para enviar mensagens em escala:
+- **Mensagens/s**: Quantidade de mensagens enviadas por segundo.
+- **Duração**: Tempo total do teste em segundos.
+
+Útil para testar consumidores de fila sob pressão ou validar comportamento de autoscaling.
+
+### Variáveis de Ambiente
+
+Use a sintaxe `{{nome_variavel}}` em qualquer campo para referenciar variáveis do ambiente ativo da coleção. Isso se aplica a Queue URL, Corpo da Mensagem, Group ID, etc.
+
+### Uso em Workflows
+
+Ações SQS podem ser incluídas como steps em workflows. No editor de workflow, use o botão **"+ Adicionar"** e selecione **"SQS Action"** para adicionar uma operação de fila ao seu fluxo.
+
+---
+
+## 15. Atalhos e Dicas
 
 - **Drag-and-drop**: Arraste actions entre pastas na sidebar.
 - **Duplo clique** no nome de uma pasta para renomeá-la.

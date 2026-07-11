@@ -511,6 +511,16 @@ export const en = {
       copy: "Copy →",
       empty: "No requests in collection",
       searchPlaceholder: "Search in collection..."
+    },
+    actions: {
+      sendMessage: "Send Message",
+      receiveMessage: "Receive Message",
+      deleteMessage: "Delete Message",
+      purgeQueue: "Purge Queue",
+      getQueueAttributes: "Get Queue Attributes",
+      listQueues: "List Queues",
+      createQueue: "Create Queue",
+      deleteQueue: "Delete Queue"
     }
   }
 };

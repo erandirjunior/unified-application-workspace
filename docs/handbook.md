@@ -361,7 +361,72 @@ Use the **Export Collection** feature to create JSON backups that can be reimpor
 
 ---
 
-## 13. Tips and Shortcuts
+## 14. AWS SQS Integration
+
+### What is it?
+
+The SQS integration allows you to interact directly with Amazon SQS queues from the UAW interface. You can send, receive, and manage messages without external tools like the AWS CLI.
+
+### Configuration
+
+1. Inside a collection, switch to the **Actions** tab and select **AWS** from the dropdown.
+2. Configure **AWS Credentials**: Access Key ID, Secret Access Key, and optionally Session Token.
+3. Select the **Region** where your queue is located.
+4. Select the **Action** to perform.
+
+### Supported Actions
+
+| Action | Description |
+|--------|-------------|
+| Send Message | Sends a message to the specified queue |
+| Receive Message | Polls the queue for available messages |
+| Delete Message | Deletes a message by its receipt handle |
+| Purge Queue | Removes all messages from the queue |
+| Get Queue Attributes | Returns queue metadata (message count, delay, etc.) |
+| List Queues | Lists all queues in the configured region |
+| Create Queue | Creates a new SQS queue |
+| Delete Queue | Permanently deletes a queue |
+
+### Send Message
+
+- **Queue URL**: The full URL of the SQS queue.
+- **Message Body**: The content of the message (supports `{{variables}}`).
+- **Message Group ID**: Required for FIFO queues.
+- **Deduplication ID**: Optional, prevents duplicate messages in FIFO queues.
+
+### Receive Message
+
+- **Queue URL**: The queue to poll.
+- **Max Messages**: Number of messages to receive per poll (1-10).
+- **Wait Time**: Long-polling duration in seconds (0-20).
+- **Delete after receive**: Automatically deletes messages after reading them.
+- **Drain all messages**: Loops continuously until the queue is empty (useful for clearing a queue).
+
+### Extract to Variable
+
+When receiving messages, you can extract values from the message body into variables:
+- **JSON Path**: The path to the value (e.g., `orderId`, `data.status`).
+- **Variable Name**: The variable name accessible as `{{varName}}` in subsequent requests.
+
+### Load Testing SQS
+
+You can configure load parameters to send messages at scale:
+- **Messages/s**: Number of messages sent per second.
+- **Duration**: Total test time in seconds.
+
+This is useful for stress-testing queue consumers or validating autoscaling behavior.
+
+### Environment Variables
+
+Use `{{variable_name}}` syntax in any field to reference variables from the collection's active environment. This applies to Queue URL, Message Body, Group ID, etc.
+
+### Using in Workflows
+
+SQS actions can be included as steps in workflows. In the workflow editor, use the **"+ Add"** button and select **"SQS Action"** to add a queue operation to your flow.
+
+---
+
+## 15. Tips and Shortcuts
 
 - **Drag-and-drop**: Drag actions between folders in the sidebar.
 - **Double-click** a folder name to rename it.

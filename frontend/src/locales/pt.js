@@ -510,6 +510,16 @@ export const pt = {
       copy: "Copiar →",
       empty: "Nenhum request na coleção",
       searchPlaceholder: "Pesquisar na coleção..."
+    },
+    actions: {
+      sendMessage: "Enviar Mensagem",
+      receiveMessage: "Receber Mensagem",
+      deleteMessage: "Excluir Mensagem",
+      purgeQueue: "Limpar Fila (Purge)",
+      getQueueAttributes: "Atributos da Fila",
+      listQueues: "Listar Filas",
+      createQueue: "Criar Fila",
+      deleteQueue: "Excluir Fila"
     }
   }
 };

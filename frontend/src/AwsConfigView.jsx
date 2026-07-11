@@ -32,14 +32,14 @@ export default function AwsConfigView({
   const [showSessionToken, setShowSessionToken] = useState(false);
 
   const sqsActions = [
-    { value: 'sendMessage', label: 'Send Message' },
-    { value: 'receiveMessage', label: 'Receive Message' },
-    { value: 'deleteMessage', label: 'Delete Message' },
-    { value: 'purgeQueue', label: 'Purge Queue' },
-    { value: 'getQueueAttributes', label: 'Get Queue Attributes' },
-    { value: 'listQueues', label: 'List Queues' },
-    { value: 'createQueue', label: 'Create Queue' },
-    { value: 'deleteQueue', label: 'Delete Queue' },
+    { value: 'sendMessage', label: t?.aws?.actions?.sendMessage || 'Send Message' },
+    { value: 'receiveMessage', label: t?.aws?.actions?.receiveMessage || 'Receive Message' },
+    { value: 'deleteMessage', label: t?.aws?.actions?.deleteMessage || 'Delete Message' },
+    { value: 'purgeQueue', label: t?.aws?.actions?.purgeQueue || 'Purge Queue' },
+    { value: 'getQueueAttributes', label: t?.aws?.actions?.getQueueAttributes || 'Get Queue Attributes' },
+    { value: 'listQueues', label: t?.aws?.actions?.listQueues || 'List Queues' },
+    { value: 'createQueue', label: t?.aws?.actions?.createQueue || 'Create Queue' },
+    { value: 'deleteQueue', label: t?.aws?.actions?.deleteQueue || 'Delete Queue' },
   ];
 
   return (
