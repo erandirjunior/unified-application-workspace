@@ -133,6 +133,10 @@ export function useCollections() {
     setCollections(prev => prev.map(col => col.id === colId ? { ...col, mockFolders } : col));
   }, []);
 
+  const updateCollectionAwsRequests = useCallback((colId, awsRequests) => {
+    setCollections(prev => prev.map(col => col.id === colId ? { ...col, awsRequests } : col));
+  }, []);
+
   const addRequestToCollection = useCallback((colId, name, folderId = null) => {
     const newReq = {
       id: Date.now().toString(),
@@ -166,6 +170,9 @@ export function useCollections() {
       }
       if (section === 'mocks') {
         return { ...col, mockFolders: [...(col.mockFolders || []), newFolder] };
+      }
+      if (section === 'aws') {
+        return { ...col, awsRequests: [...(col.awsRequests || []), newFolder] };
       }
       return { ...col, requests: [...col.requests, newFolder] };
     }));
@@ -228,7 +235,7 @@ export function useCollections() {
     createCollection, deleteCollection, reorderCollection,
     updateCollectionName,
     updateCollectionEnvironments, setActiveEnvironment,
-    updateCollectionScenarios, updateCollectionWorkflows, updateCollectionMockFolders,
+    updateCollectionScenarios, updateCollectionWorkflows, updateCollectionMockFolders, updateCollectionAwsRequests,
     addRequestToCollection, addFolderToCollection,
     moveRequestInCollection, reorderItemInCollection
   };

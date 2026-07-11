@@ -4,13 +4,14 @@ import CollectionSidebar from '../components/CollectionSidebar';
 import RequestsPanel from '../components/RequestsPanel';
 import WorkflowsPanel from '../components/workflow/WorkflowsPanel';
 import MocksPanel from '../components/mocks/MocksPanel';
+import AwsPanel from '../components/AwsPanel';
 import { API_BASE } from '../utils/config';
 
 export default function CollectionView({ 
   collection, t, onSelectRequest, onUpdateName, onViewDocumentation, onRunRequest, 
   onRunSingleRequest, onBack, onAddRequest, onAddFolder, onImportCurl,
   onMoveRequest, onDeleteRequest, onDeleteFolder, onDeleteWorkflow, onReorderItem, onUpdateFolderName,
-  onUpdateEnvironments, onSetActiveEnvironment, onUpdateScenarios, onUpdateWorkflows, onUpdateMockFolders,
+  onUpdateEnvironments, onSetActiveEnvironment, onUpdateScenarios, onUpdateWorkflows, onUpdateMockFolders, onUpdateAwsRequests,
   reportData, requestLogs, liveStats, isRunning, stopTest, sendRequests, lastExecutedPayload, onSaveResponseToDoc,
   docProps,
   selectedRequestIds = [], onToggleSelection, onViewUnifiedDoc,
@@ -29,6 +30,15 @@ export default function CollectionView({
   const [rightPanelTab, setRightPanelTab] = useState('docs');
   const [rightPanelSize, setRightPanelSize] = useState('normal'); // 'normal' | 'maximized' | 'minimized'
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarWidth, setSidebarWidth] = useState(280);
+  const [isResizing, setIsResizing] = useState(false);
+
+  // AWS state (minimal - panel manages its own execution state)
+  const [selectedAwsAction, setSelectedAwsAction] = useState(null);
+  const [awsForm, setAwsForm] = useState({ name: 'AWS Action', awsAccessKey: '', awsSecretKey: '', awsSessionToken: '', awsRegion: 'us-east-1', awsService: 'sqs', awsAction: '', sqsQueueUrl: '', sqsMessageBody: '', sqsMessageGroupId: '', sqsDeduplicationId: '', sqsMaxMessages: 1, sqsWaitTime: 0, totalRequests: 1, duration: 1 });
+  const [awsIsRunning, setAwsIsRunning] = useState(false);
+  const awsActions = collection.awsRequests || [];
+
   const [selectedMock, setSelectedMock] = useState(null);
   const [isEditingMock, setIsEditingMock] = useState(false);
   const [monitoringMock, setMonitoringMock] = useState(null);
@@ -357,6 +367,39 @@ export default function CollectionView({
           handleAddNewAction={handleAddNewAction}
           handleAddNewWorkflow={handleAddNewWorkflow}
           handleAddNewMock={handleAddNewMock}
+          handleAddNewAwsAction={() => {
+            const newAction = { 
+              id: Date.now().toString() + Math.random().toString(36).substr(2, 9), 
+              name: 'AWS Action',
+              awsAccessKey: '', awsSecretKey: '', awsSessionToken: '',
+              awsRegion: 'us-east-1', awsService: 'sqs', awsAction: '',
+              sqsQueueUrl: '', sqsMessageBody: '', sqsMessageGroupId: '', sqsDeduplicationId: '',
+              sqsMaxMessages: 1, sqsWaitTime: 0, totalRequests: 1, duration: 1
+            };
+            onUpdateAwsRequests(collection.id, [...(collection.awsRequests || []), newAction]);
+            setSelectedAwsAction(newAction);
+            setAwsForm({ ...newAction });
+          }}
+          awsActions={awsActions}
+          selectedAwsAction={selectedAwsAction}
+          awsIsRunning={awsIsRunning}
+          onSelectAwsAction={(action) => { 
+            setSelectedAwsAction(action); setAwsForm({ ...action });
+          }}
+          onDeleteAwsAction={(id) => {
+            onUpdateAwsRequests(collection.id, (collection.awsRequests || []).filter(a => a.id !== id));
+            if (selectedAwsAction?.id === id) setSelectedAwsAction(null);
+          }}
+          onReorderAwsAction={(id, direction) => {
+            const items = [...(collection.awsRequests || [])];
+            const idx = items.findIndex(a => a.id === id);
+            if (idx === -1) return;
+            const newIdx = direction === 'up' ? idx - 1 : idx + 1;
+            if (newIdx < 0 || newIdx >= items.length) return;
+            const [removed] = items.splice(idx, 1);
+            items.splice(newIdx, 0, removed);
+            onUpdateAwsRequests(collection.id, items);
+          }}
           editorProps={editorProps}
           rightPanelSize={rightPanelSize}
           setRightPanelSize={setRightPanelSize}
@@ -365,7 +408,40 @@ export default function CollectionView({
           filteredMocks={filteredMocks}
           sidebarCollapsed={sidebarCollapsed}
           setSidebarCollapsed={setSidebarCollapsed}
+          sidebarWidth={sidebarWidth}
+          isResizing={isResizing}
         />
+
+        {/* Resize Handle */}
+        {!sidebarCollapsed && (
+          <div
+            className="w-1 cursor-col-resize hover:bg-[#7C5CFF]/40 active:bg-[#7C5CFF]/60 transition-colors shrink-0 relative group"
+            onMouseDown={(e) => {
+              e.preventDefault();
+              const startX = e.clientX;
+              const startWidth = sidebarWidth;
+              setIsResizing(true);
+              const onMouseMove = (ev) => {
+                const diff = ev.clientX - startX;
+                const newWidth = Math.min(Math.max(startWidth + diff, 180), 500);
+                setSidebarWidth(newWidth);
+              };
+              const onMouseUp = () => {
+                document.removeEventListener('mousemove', onMouseMove);
+                document.removeEventListener('mouseup', onMouseUp);
+                document.body.style.cursor = '';
+                document.body.style.userSelect = '';
+                setIsResizing(false);
+              };
+              document.addEventListener('mousemove', onMouseMove);
+              document.addEventListener('mouseup', onMouseUp);
+              document.body.style.cursor = 'col-resize';
+              document.body.style.userSelect = 'none';
+            }}
+          >
+            <div className="absolute inset-y-0 -left-1 -right-1 group-hover:bg-[#7C5CFF]/10" />
+          </div>
+        )}
 
         {/* Área Principal (Colunas 2 e 3) */}
         <div className="flex-1 flex overflow-hidden">
@@ -413,6 +489,19 @@ export default function CollectionView({
               stopTest={stopTest}
               lastExecutedPayload={lastExecutedPayload}
               onSaveResponseToDoc={onSaveResponseToDoc}
+            />
+          ) : activeTab === 'aws' ? (
+            <AwsPanel
+              t={t}
+              collection={collection}
+              selectedAwsAction={selectedAwsAction}
+              setSelectedAwsAction={setSelectedAwsAction}
+              awsForm={awsForm}
+              setAwsForm={setAwsForm}
+              onUpdateAwsRequests={onUpdateAwsRequests}
+              rightPanelSize={rightPanelSize}
+              setRightPanelSize={setRightPanelSize}
+              activeEnvForDisplay={activeEnvForDisplay}
             />
           ) : (
             <MocksPanel

@@ -36,6 +36,13 @@ export default function CollectionSidebar({
   handleAddNewAction,
   handleAddNewWorkflow,
   handleAddNewMock,
+  handleAddNewAwsAction,
+  awsActions = [],
+  selectedAwsAction,
+  awsIsRunning,
+  onSelectAwsAction,
+  onDeleteAwsAction,
+  onReorderAwsAction,
   // Editor state
   editorProps,
   rightPanelSize,
@@ -46,6 +53,8 @@ export default function CollectionSidebar({
   filteredMocks,
   sidebarCollapsed,
   setSidebarCollapsed,
+  sidebarWidth,
+  isResizing,
 }) {
   const [expandedFolders, setExpandedFolders] = useState({});
   const [isDraggingOverRoot, setIsDraggingOverRoot] = useState(false);
@@ -110,7 +119,7 @@ export default function CollectionSidebar({
             : 'bg-transparent border-transparent hover:bg-white/5 text-slate-400'
         } ${isNested ? 'ml-4' : ''}`}
       >
-        <div className={`w-[42px] h-4.5 rounded flex items-center justify-center text-[8px] font-black shrink-0 tracking-widest ${
+        <div className={`w-[42px] p-1 h-4.5 rounded flex items-center justify-center text-[8px] font-black shrink-0 tracking-widest ${
           req.method === 'GET' ? 'bg-[#0A2E22] text-[#00D084]' : 
           req.method === 'POST' ? 'bg-[#332200] text-[#FFB020]' : 
           req.method === 'PUT' ? 'bg-[#002A4E] text-[#3B82F6]' : 'bg-[#3B0B0B] text-[#EF4444]'
@@ -392,7 +401,7 @@ export default function CollectionSidebar({
       } pr-2 ${isNested ? 'ml-4' : ''}`}
     >
       <div className="flex-1 flex items-center gap-2 overflow-hidden">
-        <div className={`w-[42px] h-4.5 rounded flex items-center justify-center text-[8px] font-black shrink-0 tracking-widest ${
+        <div className={`w-[42px] p-1 h-4.5 rounded flex items-center justify-center text-[8px] font-black shrink-0 tracking-widest ${
           mock.method === 'GET' ? 'bg-[#0A2E22] text-[#00D084]' : 
           mock.method === 'POST' ? 'bg-[#332200] text-[#FFB020]' : 
           mock.method === 'PUT' ? 'bg-[#002A4E] text-[#3B82F6]' : 
@@ -418,7 +427,7 @@ export default function CollectionSidebar({
   );
 
   return (
-    <div className={`border-r theme-border flex flex-col theme-base transition-all duration-300 ${sidebarCollapsed ? 'w-12' : 'w-[clamp(240px,22%,320px)]'}`}>
+    <div className={`border-r theme-border flex flex-col theme-base ${isResizing ? '' : 'transition-all duration-300'} ${sidebarCollapsed ? 'w-12' : ''}`} style={!sidebarCollapsed ? { width: `${sidebarWidth}px`, minWidth: '180px', maxWidth: '500px' } : undefined}>
       {sidebarCollapsed && (
         <div className="flex-1 flex flex-col items-center justify-end pb-4">
           <button 
@@ -505,6 +514,23 @@ export default function CollectionSidebar({
                 {t.collection.folderLabel}
               </button>
             </>
+          ) : activeTab === 'aws' ? (
+            <>
+              <button 
+                onClick={handleAddNewAwsAction}
+                className="col-span-2 flex flex-col items-center justify-center gap-1 py-2 px-1 bg-amber-600/10 border border-amber-500/20 rounded-lg text-[8px] font-black text-amber-400 hover:bg-amber-600 hover:text-white transition-all uppercase tracking-tight"
+              >
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M12 4v16m8-8H4"/></svg>
+                Action
+              </button>
+              <button 
+                onClick={() => onAddFolder(collection.id, t.collection.newFolderPlaceholder, 'aws')}
+                className="flex flex-col items-center justify-center gap-1 py-2 px-1 bg-slate-800 border theme-border rounded-lg text-[8px] font-black text-slate-400 hover:bg-slate-700 hover:text-white transition-all uppercase tracking-tight"
+              >
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+                {t.collection.folderLabel}
+              </button>
+            </>
           ) : (
             <>
               <button 
@@ -551,6 +577,103 @@ export default function CollectionSidebar({
                 : renderWorkflowListItem(item, index, filteredWorkflows)
             )}
             {filteredWorkflows.length === 0 && (
+              <div className="py-20 text-center text-slate-500 text-xs italic">{t.common.empty}</div>
+            )}
+          </>
+        ) : activeTab === 'aws' ? (
+          <>
+            {awsActions.map((action, index) => (
+              action.type === 'folder' ? (
+                <div key={action.id} className="space-y-0.5">
+                  <div 
+                    onClick={() => toggleFolder(action.id)}
+                    className="flex items-center gap-2 h-[38px] px-3 rounded-lg transition-all group border border-transparent bg-transparent hover:bg-white/5"
+                  >
+                    <svg className={`w-3.5 h-3.5 transition-transform text-slate-500 ${expandedFolders[action.id] ? 'rotate-90 theme-text-secondary' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7"/></svg>
+                    <svg className="w-4 h-4 text-amber-500/80 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg>
+                    <div className="flex-1 min-w-0">
+                      {renamingFolderId === action.id ? (
+                        <input 
+                          autoFocus
+                          className="font-bold text-[11px] text-slate-600 dark:text-slate-400 bg-transparent border-none outline-none focus:ring-1 focus:ring-blue-500 rounded px-1 -ml-1 w-full"
+                          defaultValue={action.name}
+                          onClick={(e) => e.stopPropagation()}
+                          onBlur={(e) => {
+                            if (e.target.value.trim() && e.target.value !== action.name) {
+                              onUpdateFolderName(collection.id, e.target.value.trim(), action.id, 'aws');
+                            }
+                            setRenamingFolderId(null);
+                          }}
+                          onKeyDown={(e) => e.key === 'Enter' && e.target.blur()}
+                        />
+                      ) : (
+                        <span className="font-bold text-xs text-slate-400 truncate uppercase tracking-widest block">{action.name}</span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all shrink-0">
+                      <button disabled={index === 0} onClick={(e) => { e.stopPropagation(); onReorderAwsAction(action.id, 'up'); }} className={`p-1 text-slate-400 hover:text-blue-500 ${index === 0 ? 'opacity-20 cursor-not-allowed' : ''}`} title={t.collection.tooltips.moveUp}>
+                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 15l7-7 7 7"/></svg>
+                      </button>
+                      <button disabled={index === awsActions.length - 1} onClick={(e) => { e.stopPropagation(); onReorderAwsAction(action.id, 'down'); }} className={`p-1 text-slate-400 hover:text-blue-500 ${index === awsActions.length - 1 ? 'opacity-20 cursor-not-allowed' : ''}`} title={t.collection.tooltips.moveDown}>
+                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 9l-7 7-7-7"/></svg>
+                      </button>
+                      <button onClick={(e) => { e.stopPropagation(); setRenamingFolderId(action.id); }} className="p-1 text-slate-400 hover:text-emerald-500" title={t.collection.tooltips.renameFolder}>
+                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                      </button>
+                      <button onClick={(e) => { e.stopPropagation(); onDeleteFolder(collection.id, action.id, 'aws'); }} className="p-1 text-slate-400 hover:text-rose-500" title={t.collection.tooltips.deleteFolder}>
+                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 6h18" /><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" strokeWidth="2.5"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                  {(expandedFolders[action.id] || search.trim() !== '') && (
+                    <div className="space-y-0.5 border-l theme-border ml-3.5">
+                      {(action.requests || []).map((subAction) => (
+                        <div
+                          key={subAction.id}
+                          onClick={() => onSelectAwsAction(subAction)}
+                          className={`group flex items-center gap-2 h-[40px] px-3 rounded-lg cursor-pointer transition-all border ${
+                            selectedAwsAction?.id === subAction.id
+                              ? 'theme-elevated border-amber-500/50 shadow-[0_0_30px_rgba(245,158,11,0.15)]'
+                              : 'bg-transparent border-transparent hover:bg-white/5 text-slate-400'
+                          } pr-2`}
+                        >
+                          <span className="w-[42px] p-1 h-4.5 rounded flex items-center justify-center text-[8px] font-black shrink-0 tracking-widest bg-amber-900/30 text-amber-400">SQS</span>
+                          <span className="text-sm font-medium theme-text truncate flex-1">{subAction.name}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div
+                  key={action.id}
+                  onClick={() => onSelectAwsAction(action)}
+                  className={`group flex items-center gap-2 h-[40px] px-3 rounded-lg cursor-pointer transition-all border ${
+                    selectedAwsAction?.id === action.id
+                      ? 'theme-elevated border-amber-500/50 shadow-[0_0_30px_rgba(245,158,11,0.15)]'
+                      : 'bg-transparent border-transparent hover:bg-white/5 text-slate-400'
+                  } pr-2`}
+                >
+                  <span className="w-[42px] p-1 h-4.5 rounded flex items-center justify-center text-[8px] font-black shrink-0 tracking-widest bg-amber-900/30 text-amber-400">SQS</span>
+                  <span className="text-sm font-medium theme-text truncate flex-1">{action.name}</span>
+                  {awsIsRunning && selectedAwsAction?.id === action.id && (
+                    <span className="w-3 h-3 border-2 border-amber-500 border-t-transparent rounded-full animate-spin shrink-0"></span>
+                  )}
+                  <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-all shrink-0">
+                    <button disabled={index === 0} onClick={(e) => { e.stopPropagation(); onReorderAwsAction(action.id, 'up'); }} className={`p-1 text-slate-400 hover:text-blue-500 ${index === 0 ? 'opacity-20' : ''}`}>
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 15l7-7 7 7"/></svg>
+                    </button>
+                    <button disabled={index === awsActions.length - 1} onClick={(e) => { e.stopPropagation(); onReorderAwsAction(action.id, 'down'); }} className={`p-1 text-slate-400 hover:text-blue-500 ${index === awsActions.length - 1 ? 'opacity-20' : ''}`}>
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <button onClick={(e) => { e.stopPropagation(); onDeleteAwsAction(action.id); }} className="p-1 text-slate-400 hover:text-rose-500">
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" strokeWidth="2.5"/></svg>
+                    </button>
+                  </div>
+                </div>
+              )
+            ))}
+            {awsActions.length === 0 && (
               <div className="py-20 text-center text-slate-500 text-xs italic">{t.common.empty}</div>
             )}
           </>

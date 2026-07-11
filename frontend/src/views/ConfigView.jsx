@@ -161,8 +161,7 @@ export default function ConfigView({
           { id: 'extractions', title: t.config.sections.extractions, open: isExtractionsOpen, setOpen: setIsExtractionsOpen, color: 'emerald', colSpan: 'col-span-full' }
         ].filter(sec => {
           if (sec.id === 'extractions') return activeWorkflowId;
-          // Adiciona a segunda seção de autenticação apenas se a original estiver visível
-          if (sec.id === 'auth' && activeWorkflowId) return false; // Hide original auth in workflow mode
+          if (sec.id === 'auth' && activeWorkflowId && activeWorkflowId !== 'modal') return false;
           return true;
         }).map((sec) =>
           <div 

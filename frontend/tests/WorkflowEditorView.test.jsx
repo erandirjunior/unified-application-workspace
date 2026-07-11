@@ -20,7 +20,7 @@ const mockCollection = {
 };
 
 const t = {
-  config: { descriptionPlaceholder: 'Description' },
+  config: { descriptionPlaceholder: 'Description', method: 'Method', url: 'URL', rps: 'Requests/s', duration: 'Duration', rampUp: 'Ramp Up', variables: 'Ambiente', sections: { auth: 'Auth', headers: 'Headers', body: 'Body', assertions: 'Assertions', extractions: 'Extractions' }, bodyTypeNone: 'None', bodyTypeJson: 'JSON', bodyTypeFormData: 'Form Data', bodyTypeXml: 'XML', bodyTypeText: 'Text', bodyTypeFormUrlEncoded: 'Form URL Encoded', bodyTypeFile: 'File', bodyPlaceholder: 'Body {type}', headerKeyPlaceholder: 'Key', valuePlaceholder: 'Value', keyPlaceholder: 'Key', filePathPlaceholder: 'Path', addHeader: '+ Header', addParam: '+ Param', addAssertion: '+ Assertion', addExtraction: '+ Extraction', authNone: 'None', authBearer: 'Bearer', authBasic: 'Basic', authApiKey: 'API Key', authDescPlaceholder: 'Auth notes', assertionStatus: 'Status', assertionBody: 'Body', assertionHeader: 'Header', assertionEquals: '==', assertionNotEquals: '!=', assertionContains: 'contains', assertionExists: 'exists', assertionNotExists: 'not exists', assertionPathPlaceholder: 'path', assertionHeaderPlaceholder: 'header', assertionExpectedPlaceholder: '200', assertionNa: 'N/A', extractionBody: 'Body', extractionHeader: 'Header', extractionPathPlaceholder: 'path', extractionSaveIn: 'Save in →', extractionVarPlaceholder: 'var_name', dynamicVars: { title: 'Dynamic Vars', usage: 'Use {{var}}', uuid: 'UUID', timestamp: 'Timestamp', int: 'Int', float: 'Float', string: 'String', name: 'Name' }, done: 'Done' },
   scenarios: { editor: { addComponents: 'Adicionar', waitLabel: 'Wait', waitSuffix: 'seconds', moveUp: 'Up', moveDown: 'Down', editStep: 'Edit', copyModal: { title: 'Copy', subtitle: 'Select', search: 'Search', add: 'Add' } } },
   workflows: { editor: { stepSingle: 'Action', stepSingleSub: 'Seq', stepParallel: 'Parallel', stepParallelSub: 'Multi', stepCopy: 'Copiar', stepCopySub: 'Use', stepWait: 'Wait', stepWaitSub: 'Time', stepLoop: 'Loop', stepLoopSub: 'Repeat', stepCondition: 'If/Else', stepConditionSub: 'Branch', empty: 'Empty workflow', emptySub: 'Add steps', note: 'Note', loopCondition: 'While', loopVariable: 'Variable', loopEmpty: 'Empty loop', addAction: 'Action', conditionLabel: 'Condition', conditionIf: 'If', conditionThen: 'Then', conditionElse: 'Else', copyLabel: 'Copiar', stepsTitle: 'Workflow Steps', listView: 'Lista', flowchartView: 'Fluxograma', editBtn: 'Editar →', thenBtn: 'Then →', elseBtn: 'Else →', waitLabel: 'Aguardar', waitSeconds: 'segundos', emptyNav: 'Vazio — adicione steps acima' } },
   collection: { tooltips: { delete: 'Delete' } },
@@ -50,11 +50,12 @@ describe('WorkflowEditorView', () => {
     expect(textarea.value).toBe('Desc 1');
   });
 
-  it('should add a request step when clicking Action button', () => {
+  it('should add a request step when clicking HTTP button', () => {
     const onUpdate = vi.fn();
     render(<WorkflowEditorView {...defaultProps} onUpdateWorkflow={onUpdate} />);
-    fireEvent.click(screen.getAllByText('Action')[0]);
-    expect(screen.getAllByText('Action').length).toBeGreaterThanOrEqual(1);
+    fireEvent.click(screen.getByText('HTTP Request'));
+    fireEvent.click(screen.getByText('Criar novo HTTP Request'));
+    expect(screen.getByText('HTTP Request', { selector: '.text-xs' })).toBeInTheDocument();
   });
 
   it('should add a wait step', () => {
@@ -96,15 +97,15 @@ describe('WorkflowEditorView', () => {
     expect(onUpdate).toHaveBeenCalled();
   });
 
-  it('should open copy modal when clicking Copiar', () => {
+  it('should open copy modal when clicking HTTP', () => {
     render(<WorkflowEditorView {...defaultProps} />);
-    fireEvent.click(screen.getByText('Copiar'));
+    fireEvent.click(screen.getByText('HTTP Request'));
     expect(screen.getByText('Existing Req')).toBeInTheDocument();
   });
 
   it('should copy a request from collection', () => {
     render(<WorkflowEditorView {...defaultProps} />);
-    fireEvent.click(screen.getByText('Copiar'));
+    fireEvent.click(screen.getByText('HTTP Request'));
     fireEvent.click(screen.getByText('Existing Req'));
     // After copy, modal closes and new step appears
     expect(screen.getAllByText('Existing Req').length).toBeGreaterThanOrEqual(1);
@@ -121,7 +122,8 @@ describe('WorkflowEditorView', () => {
   it('should sync steps with onUpdateWorkflow', () => {
     const onUpdate = vi.fn();
     render(<WorkflowEditorView {...defaultProps} onUpdateWorkflow={onUpdate} />);
-    fireEvent.click(screen.getAllByText('Action')[0]);
+    fireEvent.click(screen.getByText('HTTP Request'));
+    fireEvent.click(screen.getByText('Criar novo HTTP Request'));
     expect(onUpdate).toHaveBeenCalled();
   });
 
@@ -367,19 +369,17 @@ describe('WorkflowEditorView', () => {
     expect(onUpdate).toHaveBeenCalled();
   });
 
-  it('should trigger onEditStep when clicking edit button on a request step', () => {
-    const onEditStep = vi.fn();
+  it('should open edit modal when clicking edit button on a request step', () => {
     const onUpdate = vi.fn();
-    render(<WorkflowEditorView {...defaultProps} onEditStep={onEditStep} onUpdateWorkflow={onUpdate} />);
+    render(<WorkflowEditorView {...defaultProps} onUpdateWorkflow={onUpdate} />);
     
     const step = screen.getByText('Step 1').closest('.group');
     fireEvent.mouseOver(step);
-    // The edit button is the one with a pencil icon (before the delete button)
     const buttons = step.querySelectorAll('button');
-    // Edit button is the third-to-last (up, down, edit, delete)
     const editBtn = buttons[buttons.length - 2];
     fireEvent.click(editBtn);
-    expect(onEditStep).toHaveBeenCalled();
+    // The modal should open with the step name editable
+    expect(screen.getByDisplayValue('Step 1')).toBeInTheDocument();
   });
 
   it('should render flowchart with parallel steps', () => {
@@ -466,7 +466,7 @@ describe('WorkflowEditorView', () => {
       { id: 'f1', name: 'Folder', type: 'folder', requests: [{ id: 'r3', name: 'Nested', method: 'GET', url: '/nested', type: 'request' }] }
     ]};
     render(<WorkflowEditorView {...defaultProps} collection={col} />);
-    fireEvent.click(screen.getByText('Copiar'));
+    fireEvent.click(screen.getByText('HTTP Request'));
     
     // All items should be visible initially (including nested)
     expect(screen.getByText('Login API')).toBeInTheDocument();
@@ -482,11 +482,11 @@ describe('WorkflowEditorView', () => {
 
   it('should close copy modal with the X button', () => {
     render(<WorkflowEditorView {...defaultProps} />);
-    fireEvent.click(screen.getByText('Copiar'));
+    fireEvent.click(screen.getByText('HTTP Request'));
     expect(screen.getByText('Existing Req')).toBeInTheDocument();
     
     fireEvent.click(screen.getByText('×'));
-    expect(screen.queryByText('Copy')).not.toBeInTheDocument();
+    expect(screen.queryByText('Existing Req')).not.toBeInTheDocument();
   });
 
   it('should add steps inside a navigated container (setCurrentSteps with navPath)', () => {
@@ -504,9 +504,9 @@ describe('WorkflowEditorView', () => {
     fireEvent.click(screen.getByText('Editar →'));
     
     // Add a step inside
-    fireEvent.click(screen.getAllByText('Action')[0]);
+    fireEvent.click(screen.getByText('HTTP Request'));
+    fireEvent.click(screen.getByText('Criar novo HTTP Request'));
     expect(onUpdate).toHaveBeenCalled();
-    expect(screen.getAllByText('Action').length).toBeGreaterThan(0);
   });
 
   it('should show empty state inside navigated container when no steps', () => {

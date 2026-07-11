@@ -25,4 +25,8 @@ services:
       - TZ=${TZ:-UTC}
     volumes:
       - ./backend:/app:z
+      - go-modules:/go/pkg/mod
     command: go run .
+
+volumes:
+  go-modules:
