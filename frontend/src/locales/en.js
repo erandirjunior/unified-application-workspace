@@ -522,5 +522,22 @@ export const en = {
       createQueue: "Create Queue",
       deleteQueue: "Delete Queue"
     }
+  },
+  database: {
+    connection: "Connection",
+    driver: "Database",
+    host: "Host",
+    port: "Port",
+    username: "Username",
+    password: "Password",
+    database: "Database",
+    query: "Query",
+    queries: "Database Queries",
+    queriesPerSec: "Queries/s",
+    duration: "Duration (s)",
+    loadHint: "Set queries/s > 1 or duration > 1 to enable load testing mode with streaming results.",
+    queryHint: "Use {{variable}} syntax to inject environment variables or dynamic variables into your query.",
+    envVarsTitle: "Environment Variables",
+    envVarsDescription: "Use {{variable_name}} to reference variables defined in the collection's active environment."
   }
 };

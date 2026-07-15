@@ -231,6 +231,7 @@ export function CollectionsProvider({ children }) {
     updateCollectionWorkflows: colMethods.updateCollectionWorkflows,
     updateCollectionMockFolders: colMethods.updateCollectionMockFolders,
     updateCollectionAwsRequests: colMethods.updateCollectionAwsRequests,
+    updateCollectionDbRequests: colMethods.updateCollectionDbRequests,
   };
 
   return (

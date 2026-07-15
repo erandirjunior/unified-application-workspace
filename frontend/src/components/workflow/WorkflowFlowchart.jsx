@@ -19,6 +19,7 @@ function getNodeMeta(step) {
   switch (step.type) {
     case 'request': return { color: '#3B82F6', bg: '#1e3a5f33', border: '#3B82F6', label: `${step.method || 'GET'} ${step.name || 'Request'}` };
     case 'aws': return { color: '#F59E0B', bg: '#78350f33', border: '#F59E0B', label: `☁️ ${step.name || 'AWS'}` };
+    case 'database': return { color: '#8B5CF6', bg: '#4c1d9533', border: '#8B5CF6', label: `🗄️ ${step.name || 'Database'}` };
     case 'wait': return { color: '#F59E0B', bg: '#78350f33', border: '#F59E0B', label: `⏳ Aguardar ${step.url || 5}s` };
     case 'parallel': return { color: '#6366F1', bg: '#312e8133', border: '#6366F1', label: `⚡ Parallel (${(step.requests || []).length})` };
     case 'loop': return { color: '#F43F5E', bg: '#4c051533', border: '#F43F5E', label: `🔁 Loop (max ${step.loop?.maxIter || 10})` };

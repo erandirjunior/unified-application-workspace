@@ -521,5 +521,22 @@ export const pt = {
       createQueue: "Criar Fila",
       deleteQueue: "Excluir Fila"
     }
+  },
+  database: {
+    connection: "Conexão",
+    driver: "Banco de Dados",
+    host: "Host",
+    port: "Porta",
+    username: "Usuário",
+    password: "Senha",
+    database: "Banco de Dados",
+    query: "Query",
+    queries: "Queries de Banco de Dados",
+    queriesPerSec: "Queries/s",
+    duration: "Duração (s)",
+    loadHint: "Defina queries/s > 1 ou duração > 1 para ativar o modo de teste de carga com resultados em streaming.",
+    queryHint: "Use a sintaxe {{variavel}} para injetar variáveis de ambiente ou variáveis dinâmicas na sua query.",
+    envVarsTitle: "Variáveis de Ambiente",
+    envVarsDescription: "Use {{nome_da_variavel}} para referenciar variáveis definidas no ambiente ativo da coleção."
   }
 };

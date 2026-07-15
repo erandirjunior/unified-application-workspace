@@ -108,7 +108,14 @@ export default function CollectionsView({ collections, t, onSelectRequest, onCre
     });
     fillAws(col.awsRequests || []);
 
-    setSelectedExportOptions({ requests, workflows, mocks, aws: awsOpts });
+    const dbOpts = {};
+    const fillDb = (items) => items.forEach(i => {
+      dbOpts[i.id] = true;
+      if (i.type === 'folder') fillDb(i.requests || []);
+    });
+    fillDb(col.dbRequests || []);
+
+    setSelectedExportOptions({ requests, workflows, mocks, aws: awsOpts, database: dbOpts });
     setExportOptionsModalOpen(true);
   };
 
@@ -218,6 +225,23 @@ export default function CollectionsView({ collections, t, onSelectRequest, onCre
         .filter(Boolean);
     };
     exportData.awsRequests = filterAws(col.awsRequests || []);
+
+    // Filtra dbRequests baseados nas opções de item
+    const filterDb = (items) => {
+      return items
+        .map(item => {
+          if (item.type === 'folder') {
+            const filteredChildren = filterDb(item.requests || []);
+            if (itemOptions.database?.[item.id] || filteredChildren.length > 0) {
+              return { ...item, requests: filteredChildren };
+            }
+            return null;
+          }
+          return itemOptions.database?.[item.id] ? item : null;
+        })
+        .filter(Boolean);
+    };
+    exportData.dbRequests = filterDb(col.dbRequests || []);
 
     // Metadados adicionais de exportação
     const finalPayload = {
@@ -443,6 +467,14 @@ export default function CollectionsView({ collections, t, onSelectRequest, onCre
                   AWS Actions
                 </h4>
                 {exportingCol.awsRequests?.length > 0 ? exportingCol.awsRequests.map(item => renderExportItem(item, 'aws')) : <p className="text-xs text-slate-500 italic">{t.common.empty}</p>}
+              </div>
+
+              <div className="space-y-2 p-4 rounded-2xl border border-violet-500/20 bg-violet-500/5">
+                <h4 className="text-[10px] font-black text-violet-400 uppercase tracking-widest border-b border-violet-500/20 pb-2 flex items-center gap-2">
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+                  {t.database?.queries || 'Database Queries'}
+                </h4>
+                {exportingCol.dbRequests?.length > 0 ? exportingCol.dbRequests.map(item => renderExportItem(item, 'database')) : <p className="text-xs text-slate-500 italic">{t.common.empty}</p>}
               </div>
               
               <div className="space-y-2 p-4 rounded-2xl border border-indigo-500/20 bg-indigo-500/5">
