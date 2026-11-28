@@ -43,6 +43,13 @@ export default function CollectionSidebar({
   onSelectAwsAction,
   onDeleteAwsAction,
   onReorderAwsAction,
+  // Database actions
+  handleAddNewDbAction,
+  dbActions = [],
+  selectedDbAction,
+  onSelectDbAction,
+  onDeleteDbAction,
+  onReorderDbAction,
   // Editor state
   editorProps,
   rightPanelSize,
@@ -531,6 +538,23 @@ export default function CollectionSidebar({
                 {t.collection.folderLabel}
               </button>
             </>
+          ) : activeTab === 'database' ? (
+            <>
+              <button 
+                onClick={handleAddNewDbAction}
+                className="col-span-2 flex flex-col items-center justify-center gap-1 py-2 px-1 bg-violet-600/10 border border-violet-500/20 rounded-lg text-[8px] font-black text-violet-400 hover:bg-violet-600 hover:text-white transition-all uppercase tracking-tight"
+              >
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M12 4v16m8-8H4"/></svg>
+                Query
+              </button>
+              <button 
+                onClick={() => onAddFolder(collection.id, t.collection.newFolderPlaceholder, 'database')}
+                className="flex flex-col items-center justify-center gap-1 py-2 px-1 bg-slate-800 border theme-border rounded-lg text-[8px] font-black text-slate-400 hover:bg-slate-700 hover:text-white transition-all uppercase tracking-tight"
+              >
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+                {t.collection.folderLabel}
+              </button>
+            </>
           ) : (
             <>
               <button 
@@ -674,6 +698,39 @@ export default function CollectionSidebar({
               )
             ))}
             {awsActions.length === 0 && (
+              <div className="py-20 text-center text-slate-500 text-xs italic">{t.common.empty}</div>
+            )}
+          </>
+        ) : activeTab === 'database' ? (
+          <>
+            {dbActions.map((action, index) => (
+              action.type === 'folder' ? null : (
+                <div
+                  key={action.id}
+                  onClick={() => onSelectDbAction(action)}
+                  className={`group flex items-center gap-2 h-[40px] px-3 rounded-lg cursor-pointer transition-all border ${
+                    selectedDbAction?.id === action.id
+                      ? 'theme-elevated border-violet-500/50 shadow-[0_0_30px_rgba(139,92,246,0.15)]'
+                      : 'bg-transparent border-transparent hover:bg-white/5 text-slate-400'
+                  } pr-2`}
+                >
+                  <span className="w-[42px] p-1 h-4.5 rounded flex items-center justify-center text-[8px] font-black shrink-0 tracking-widest bg-violet-900/30 text-violet-400">PG</span>
+                  <span className="text-sm font-medium theme-text truncate flex-1">{action.name}</span>
+                  <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-all shrink-0">
+                    <button disabled={index === 0} onClick={(e) => { e.stopPropagation(); onReorderDbAction(action.id, 'up'); }} className={`p-1 text-slate-400 hover:text-blue-500 ${index === 0 ? 'opacity-20' : ''}`}>
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 15l7-7 7 7"/></svg>
+                    </button>
+                    <button disabled={index === dbActions.length - 1} onClick={(e) => { e.stopPropagation(); onReorderDbAction(action.id, 'down'); }} className={`p-1 text-slate-400 hover:text-blue-500 ${index === dbActions.length - 1 ? 'opacity-20' : ''}`}>
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <button onClick={(e) => { e.stopPropagation(); onDeleteDbAction(action.id); }} className="p-1 text-slate-400 hover:text-rose-500">
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" strokeWidth="2.5"/></svg>
+                    </button>
+                  </div>
+                </div>
+              )
+            ))}
+            {dbActions.length === 0 && (
               <div className="py-20 text-center text-slate-500 text-xs italic">{t.common.empty}</div>
             )}
           </>

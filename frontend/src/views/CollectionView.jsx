@@ -5,13 +5,14 @@ import RequestsPanel from '../components/RequestsPanel';
 import WorkflowsPanel from '../components/workflow/WorkflowsPanel';
 import MocksPanel from '../components/mocks/MocksPanel';
 import AwsPanel from '../components/AwsPanel';
+import DatabasePanel from '../components/DatabasePanel';
 import { API_BASE } from '../utils/config';
 
 export default function CollectionView({ 
   collection, t, onSelectRequest, onUpdateName, onViewDocumentation, onRunRequest, 
   onRunSingleRequest, onBack, onAddRequest, onAddFolder, onImportCurl,
   onMoveRequest, onDeleteRequest, onDeleteFolder, onDeleteWorkflow, onReorderItem, onUpdateFolderName,
-  onUpdateEnvironments, onSetActiveEnvironment, onUpdateScenarios, onUpdateWorkflows, onUpdateMockFolders, onUpdateAwsRequests,
+  onUpdateEnvironments, onSetActiveEnvironment, onUpdateScenarios, onUpdateWorkflows, onUpdateMockFolders, onUpdateAwsRequests, onUpdateDbRequests,
   reportData, requestLogs, liveStats, isRunning, stopTest, sendRequests, lastExecutedPayload, onSaveResponseToDoc,
   docProps,
   selectedRequestIds = [], onToggleSelection, onViewUnifiedDoc,
@@ -38,6 +39,11 @@ export default function CollectionView({
   const [awsForm, setAwsForm] = useState({ name: 'AWS Action', awsAccessKey: '', awsSecretKey: '', awsSessionToken: '', awsRegion: 'us-east-1', awsService: 'sqs', awsAction: '', sqsQueueUrl: '', sqsMessageBody: '', sqsMessageGroupId: '', sqsDeduplicationId: '', sqsMaxMessages: 1, sqsWaitTime: 0, totalRequests: 1, duration: 1 });
   const [awsIsRunning, setAwsIsRunning] = useState(false);
   const awsActions = collection.awsRequests || [];
+
+  // Database state
+  const [selectedDbAction, setSelectedDbAction] = useState(null);
+  const [dbForm, setDbForm] = useState({ name: 'Database Query', dbDriver: 'postgres', dbHost: '', dbPort: '5432', dbUser: '', dbPassword: '', dbName: '', dbSslMode: 'disable', dbQuery: '' });
+  const dbActions = collection.dbRequests || [];
 
   const [selectedMock, setSelectedMock] = useState(null);
   const [isEditingMock, setIsEditingMock] = useState(false);
@@ -400,6 +406,35 @@ export default function CollectionView({
             items.splice(newIdx, 0, removed);
             onUpdateAwsRequests(collection.id, items);
           }}
+          // Database sidebar props
+          handleAddNewDbAction={() => {
+            const newAction = { 
+              id: Date.now().toString() + Math.random().toString(36).substr(2, 9), 
+              name: 'Database Query',
+              dbDriver: 'postgres', dbHost: '', dbPort: '5432', dbUser: '', dbPassword: '',
+              dbName: '', dbSslMode: 'disable', dbQuery: ''
+            };
+            onUpdateDbRequests(collection.id, [...(collection.dbRequests || []), newAction]);
+            setSelectedDbAction(newAction);
+            setDbForm({ ...newAction });
+          }}
+          dbActions={dbActions}
+          selectedDbAction={selectedDbAction}
+          onSelectDbAction={(action) => { setSelectedDbAction(action); setDbForm({ ...action }); }}
+          onDeleteDbAction={(id) => {
+            onUpdateDbRequests(collection.id, (collection.dbRequests || []).filter(a => a.id !== id));
+            if (selectedDbAction?.id === id) setSelectedDbAction(null);
+          }}
+          onReorderDbAction={(id, direction) => {
+            const items = [...(collection.dbRequests || [])];
+            const idx = items.findIndex(a => a.id === id);
+            if (idx === -1) return;
+            const newIdx = direction === 'up' ? idx - 1 : idx + 1;
+            if (newIdx < 0 || newIdx >= items.length) return;
+            const [removed] = items.splice(idx, 1);
+            items.splice(newIdx, 0, removed);
+            onUpdateDbRequests(collection.id, items);
+          }}
           editorProps={editorProps}
           rightPanelSize={rightPanelSize}
           setRightPanelSize={setRightPanelSize}
@@ -499,6 +534,19 @@ export default function CollectionView({
               awsForm={awsForm}
               setAwsForm={setAwsForm}
               onUpdateAwsRequests={onUpdateAwsRequests}
+              rightPanelSize={rightPanelSize}
+              setRightPanelSize={setRightPanelSize}
+              activeEnvForDisplay={activeEnvForDisplay}
+            />
+          ) : activeTab === 'database' ? (
+            <DatabasePanel
+              t={t}
+              collection={collection}
+              selectedDbAction={selectedDbAction}
+              setSelectedDbAction={setSelectedDbAction}
+              dbForm={dbForm}
+              setDbForm={setDbForm}
+              onUpdateDbRequests={onUpdateDbRequests}
               rightPanelSize={rightPanelSize}
               setRightPanelSize={setRightPanelSize}
               activeEnvForDisplay={activeEnvForDisplay}

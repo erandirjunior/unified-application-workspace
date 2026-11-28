@@ -22,6 +22,7 @@ func main() {
 	http.HandleFunc("/mock/", mockServerHandler)
 	http.HandleFunc("/mock-stream", mockStreamHandler)
 	http.HandleFunc("/aws/execute", awsExecuteHandler)
+	http.HandleFunc("/db/execute", dbExecuteHandler)
 
 	fmt.Println("🚀 Unified Application Workspace Backend is running.")
 	if err := http.ListenAndServe(":"+port, nil); err != nil {
